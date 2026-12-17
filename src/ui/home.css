@@ -1,0 +1,47 @@
+.home { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between;
+  max-width: 480px; margin: 0 auto; gap: 14px; }
+.home-head { display: flex; flex-direction: column; gap: 6px; padding-top: 2vh; }
+
+/* Progress ring */
+.ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ring { position: relative; width: min(52vw, 220px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(from 210deg, var(--aurora-1), var(--aurora-2) var(--fill), rgba(255,255,255,0.1) var(--fill));
+  box-shadow: 0 0 40px rgba(123, 92, 255, 0.25); }
+.ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: rgba(8, 10, 26, 0.95);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ring-core { position: relative; text-align: center; }
+.ring-core b { display: block; font-size: clamp(40px, 13vw, 56px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; font-family: var(--font-digits); }
+.ring-core small { font-size: 13px; color: var(--text-2); }
+.ring-orbit { position: absolute; inset: -5px; animation: orbit 6s linear infinite; }
+.ring-orbit span { position: absolute; top: -4px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 14px 5px rgba(159, 140, 255, 0.85); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.ring-caption { margin: 0; font-size: 14px; color: var(--text-2); }
+
+/* Actions */
+.home-actions { display: flex; flex-direction: column; gap: 10px; }
+.home-warn { margin: 0; font-size: 13px; color: var(--danger); text-align: center; }
+.continue { view-transition-name: chart; display: flex; align-items: center; gap: 12px; padding: 12px 14px; width: 100%;
+  color: var(--text); font-family: var(--font-display); text-align: left; cursor: pointer; transition: transform 240ms var(--spring); }
+.continue:active { transform: scale(0.98); transition-duration: 80ms; }
+.continue-tile { flex: none; width: 46px; height: 46px; border-radius: 13px; background: var(--accent); display: grid; place-items: center;
+  font-family: var(--font-digits); font-weight: 800; font-size: 14px; }
+.continue-body { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.continue-title { font-size: 15px; font-weight: 700; }
+.continue-meta { font-size: 12px; color: var(--text-2); }
+.continue-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 3px; }
+.continue-bar i { display: block; height: 100%; background: var(--accent); }
+.home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.tile { min-height: 50px; padding: 12px; color: var(--text); font-family: var(--font-display); font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform 240ms var(--spring); }
+.tile:active { transform: scale(0.96); transition-duration: 80ms; }
+.open-sky { view-transition-name: open-sky; width: 100%; }
+.home-foot { text-align: center; font-size: 12px; color: var(--text-2); }
+
+/* Entrance: glass cards rise in on a spring, staggered */
+.rise { animation: rise 520ms var(--spring) both; }
+.home .rise:nth-child(2) { animation-delay: 30ms; }
+.home-actions .rise:nth-of-type(1) { animation-delay: 60ms; }
+.home-actions .rise:nth-of-type(2) { animation-delay: 90ms; }
+.home-actions .rise:nth-of-type(3) { animation-delay: 120ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
