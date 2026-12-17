@@ -3,6 +3,8 @@
 Date: 2026-12-16 · Status: revised for approval (stack changed to an
 installable offline web app, and trivia added)
 
+> **Superseded in part by `2026-12-17-sudoku-mind-v2-design.md`** (open Play, 3 board sizes, 4 levels, win/loss, saves, new trivia model). Where the two differ, v2 wins.
+
 ## Intent
 
 A personal iPhone game that teaches Sudoku from zero and exercises working
