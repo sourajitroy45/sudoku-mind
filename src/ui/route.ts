@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { runTransition } from './motion';
 
 export type Route =
   | { name: 'home' }
@@ -32,5 +34,10 @@ export function useRoute(): [Route, Go] {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  return [route, (r: Route) => { location.hash = toHash(r); }];
+  // Navigate inside a view transition: React must render the new screen synchronously in the callback.
+  const go: Go = (r: Route) => runTransition(() => {
+    location.hash = toHash(r);
+    flushSync(() => setRoute(r));
+  });
+  return [route, go];
 }
