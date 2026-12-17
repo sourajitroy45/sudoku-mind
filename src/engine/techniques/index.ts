@@ -3,6 +3,8 @@ import { findFullHouse, findHiddenSingleBox, findHiddenSingleLine, findNakedSing
 import { findNakedPair, findPointingPair } from './pairs';
 import { findBoxLineReduction } from './lines';
 import { findHiddenPair } from './hidden';
+import { findNakedTriple, findHiddenTriple } from './triples';
+import { findXWing } from './fish';
 
 export const TECHNIQUE_ORDER: TechniqueId[] = [
   'fullHouse', 'hiddenSingleBox', 'hiddenSingleLine', 'nakedSingle',
@@ -22,10 +24,9 @@ export const TECHNIQUES: Record<TechniqueId, (s: SolverState) => Step[]> = {
   pointingPair: findPointingPair,
   boxLineReduction: findBoxLineReduction,
   hiddenPair: findHiddenPair,
-  // Finders arrive in plan 02 Task 4.
-  nakedTriple: () => [],
-  hiddenTriple: () => [],
-  xWing: () => [],
+  nakedTriple: findNakedTriple,
+  hiddenTriple: findHiddenTriple,
+  xWing: findXWing,
 };
 
 /** First step of the easiest allowed technique that has one. */
