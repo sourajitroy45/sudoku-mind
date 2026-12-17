@@ -1,7 +1,11 @@
 # Sudoku Mind
 
-A retro-arcade Sudoku trainer that runs as an offline web app. No ads, no accounts, no tracking:
-everything stays on your device.
+*The Quiet Observatory*: a Sudoku game with a story, running as an offline web app. No ads, no accounts,
+no tracking: everything stays on your device.
+
+> Long ago, the night sky was a grid. Every star held a number, and every number had its place.
+> Then came the Scramble. You are apprentice to Orrin, the last Keeper, and every chart you set
+> right relights a star.
 
 **Play:** https://sourajitroy45.github.io/sudoku-mind/
 
@@ -11,23 +15,35 @@ everything stays on your device.
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 3. Launch it from the new icon. It opens full screen and works in airplane mode.
 
-When a new version is published, an **UPDATE READY · TAP** button appears. Tap it to reload into the new version.
+When a new version is published, an **A new sky is ready · Tap** button appears. Tap it to reload into the new version.
 
-## What's in v0.2
+## What's in v0.3
 
-- **Play** 6×6 or 9×9 Sudoku at four levels: **Easy** (hidden singles), **Medium** (naked
-  singles), **Hard** (pairs and box/line reductions) and **Expert** (triples and X-Wing).
-  150 checked puzzles per mode, each with exactly one solution and graded by the hardest
-  technique it needs. A puzzle doesn't repeat until you've played the whole set.
-- **Notes**, undo, erase, a timer, and optional **lives** (3 per game).
-- Rule-breaking moves are flagged with the rule they break; a wrong digit that breaks no rule
-  is flagged "Not proven — what forces this?".
-- **Saves**: every game saves after each move. Continue from the title screen, or pick any
-  unfinished game from **Saved Games**. Give Up shows the solution.
-- **Settings**: timer, lives, highlights, how mistakes are shown, auto-clearing notes,
-  symbols left, and input order (cell first or number first).
-- Every game records its full event history, ready for the XES event-log export in 0.3.
-- Installable, offline after the first visit.
+- **The Observatory look**: deep indigo night, starlight gold and moonlight blue, with serif titles.
+- **Orrin's prologue** on first launch (replay it any time from Settings).
+- **The Sky**: your home screen. Every chart you win relights a star there (brighter for harder
+  levels), over twelve dark constellations that Orrin will teach you to relight.
+- **Open Sky**: play a **Moon** (6×6) or **Planet** (9×9) chart at **Easy** (hidden singles),
+  **Medium** (naked singles), **Hard** (pairs and box/line reductions) or **Expert**
+  (triples and X-Wing; on a Moon, pairs with fewer clues or X-Wing). 150 checked charts per mode,
+  each with exactly one solution, and none repeats until you've played the whole set.
+- **Notes**, undo, erase, a timer, and optional **lives** (3 per game). Rule-breaking moves are
+  flagged with the rule they break; a wrong number that breaks no rule is flagged
+  "Not proven — what forces this?".
+- **Saved Charts**: every chart saves after each move; continue from The Sky.
+- **Settings**: timer, lives, highlights, how mistakes are shown, auto-clearing notes, numbers
+  left, and input order.
+- Every game records its full event history, ready for the observation-log (XES) export.
+
+## Coming next
+
+| Version | What it adds |
+|---|---|
+| 0.4 | Glimmer / Lens / Reveal hints, Starlight and ranks, the Logbook (stats and history), backup, observation-log (XES) export for SAP Signavio |
+| 0.5 | Constellations: Orrin's 12 technique lessons with practice trials and a guardian chart |
+| 0.6 | Comets (trivia breathers), the Archive, Last Light revival |
+| 0.7 | Instrument drills, Tonight's Sky (daily) and streak, skies and sound packs |
+| 0.8 | Galaxy charts (12×12) with zoom |
 
 ## Development
 
@@ -39,7 +55,7 @@ npm run typecheck
 npm run build      # production build into dist/ (includes sw.js)
 npm run preview    # serve dist/ locally
 npm run puzzles    # regenerate src/content/packs/*.json (deterministic, ~3 minutes)
-npm run icons      # regenerate public/icons/*.png
+npm run icons      # regenerate public/icons/*.png (the Observatory star)
 ```
 
 Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
