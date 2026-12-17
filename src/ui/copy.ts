@@ -35,3 +35,6 @@ export const PROLOGUE: string[] = [
   "I'm Orrin, the last Keeper of this Observatory. I can't relight the sky alone. Each chart you set right puts one star back.",
   'Logic is our only instrument. No guessing: every number must be proven. Shall we begin, apprentice?',
 ];
+
+/** Shown when a puzzle pack can't be loaded (e.g. offline before it was cached). */
+export const LOAD_ERROR = "Couldn't load that chart. Check your connection and try again.";

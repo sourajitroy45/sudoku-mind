@@ -31,7 +31,7 @@ export function App() {
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
   useEffect(() => registerSW(apply => setApplyUpdate(() => apply)), []);
   const splash = (
-    <main className="screen center"><h1 className="pixel glow pulse title">SUDOKU<br />MIND</h1></main>
+    <main className="screen center"><h1 className="title pulse">Sudoku Mind</h1></main>
   );
   return (
     <StoreProvider fallback={splash}>

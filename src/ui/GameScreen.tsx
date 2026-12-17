@@ -7,7 +7,7 @@ import {
 import { gameSettingsOf } from '../game/settings';
 import { getGame, saveGame } from '../storage/repo';
 import { Board } from './Board';
-import { ending as endingOf, modeLabel } from './copy';
+import { LOAD_ERROR, ending as endingOf, modeLabel } from './copy';
 import { formatTime } from './format';
 import { NumberPad } from './NumberPad';
 import type { Go } from './route';
@@ -17,7 +17,6 @@ import { useStore } from './store';
 import './board.css';
 
 type Message = { text: string; tone: 'dim' | 'danger' | 'warn' };
-export const LOAD_ERROR = "Couldn't load that chart. Check your connection and try again.";
 const HINT: Message = { text: 'Tap a cell, then a symbol.', tone: 'dim' };
 
 export function GameScreen({ id, go }: { id: string; go: Go }) {

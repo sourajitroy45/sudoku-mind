@@ -11,11 +11,6 @@
   --line: rgba(143, 184, 255, 0.22);
   --font-title: ui-serif, 'New York', Georgia, serif;
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Temporary aliases for screens not yet restyled (removed in plan 03 Task 7). */
-  --glow: var(--star);
-  --warn: var(--star);
-  --font-pixel: var(--font-title);
-  --font-mono: var(--font-body);
   color-scheme: dark;
 }
 
