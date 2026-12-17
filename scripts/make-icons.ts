@@ -1,7 +1,7 @@
 /**
  * Writes the app icons as PNGs using only node:zlib (no image library).
- * The Observatory icon: a gold four-point star with a soft glow over a faint 3×3 grid on deep
- * indigo, drawn at full resolution with 4×4 supersampling per pixel for smooth edges.
+ * The Violet Tide icon: a four-point star filled with a violet-to-teal gradient, with a soft violet
+ * glow over a faint 3×3 grid on near-black, drawn at full resolution with 4×4 supersampling per pixel for smooth edges.
  * Run: npm run icons
  */
 import { deflateSync } from 'node:zlib';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 type RGB = [number, number, number];
-const BG: RGB = [0x0b, 0x10, 0x26], GRID: RGB = [0x2a, 0x33, 0x66], STAR: RGB = [0xf5, 0xc7, 0x6b];
+const BG: RGB = [0x05, 0x06, 0x0f], GRID: RGB = [0x24, 0x22, 0x4a], VIOLET: RGB = [0x7b, 0x5c, 0xff], TEAL: RGB = [0x18, 0xd4, 0xc1];
 
 // Four-point star: outer points up/right/down/left, inner radius ≈ 0.38 of the outer.
 const OUTER = 0.3, INNER = OUTER * 0.38;
@@ -36,9 +36,11 @@ function sample(u: number, v: number): RGB {
   const nearLine = (t: number) => [1 / 3, 2 / 3].some(g => Math.abs(t - g) < 0.01);
   if ((nearLine(u) && v > 0.12 && v < 0.88) || (nearLine(v) && u > 0.12 && u < 0.88)) c = GRID;
   const d = Math.hypot(u - 0.5, v - 0.5);
-  const glow = 0.35 * Math.max(0, 1 - d / 0.42) ** 2;
-  c = mixRGB(c, STAR, glow);
-  return inPolygon(u, v, STAR_POLY) ? STAR : c;
+  const glow = 0.45 * Math.max(0, 1 - d / 0.45) ** 2;
+  c = mixRGB(c, VIOLET, glow);
+  // Diagonal gradient across the star: violet at top-left to teal at bottom-right.
+  const t = Math.min(1, Math.max(0, (u + v - 0.4) / 1.2));
+  return inPolygon(u, v, STAR_POLY) ? mixRGB(VIOLET, TEAL, t) : c;
 }
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {

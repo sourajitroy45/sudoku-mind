@@ -15,25 +15,22 @@ no tracking: everything stays on your device.
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 3. Launch it from the new icon. It opens full screen and works in airplane mode.
 
-When a new version is published, an **A new sky is ready · Tap** button appears. Tap it to reload into the new version.
+When a new version is published, a button reading **A new sky is ready · Tap** appears. Tap it to reload into the new version.
 
-## What's in v0.3
+## What's in v0.3.1 — Violet Tide
 
-- **The Observatory look**: deep indigo night, starlight gold and moonlight blue, with serif titles.
+- **A new look**: a slowly drifting violet and teal aurora, frosted-glass panels, crisp SF Pro type and
+  rounded numbers, with smooth animated transitions between screens and springy taps.
+- **The Sky**: your home screen. A glowing progress ring with an orbiting star counts the stars you've
+  relit; new stars fade into the sky the first time you see them.
 - **Orrin's prologue** on first launch (replay it any time from Settings).
-- **The Sky**: your home screen. Every chart you win relights a star there (brighter for harder
-  levels), over twelve dark constellations that Orrin will teach you to relight.
-- **Open Sky**: play a **Moon** (6×6) or **Planet** (9×9) chart at **Easy** (hidden singles),
-  **Medium** (naked singles), **Hard** (pairs and box/line reductions) or **Expert**
-  (triples and X-Wing; on a Moon, pairs with fewer clues or X-Wing). 150 checked charts per mode,
-  each with exactly one solution, and none repeats until you've played the whole set.
-- **Notes**, undo, erase, a timer, and optional **lives** (3 per game). Rule-breaking moves are
-  flagged with the rule they break; a wrong number that breaks no rule is flagged
-  "Not proven — what forces this?".
-- **Saved Charts**: every chart saves after each move; continue from The Sky.
-- **Settings**: timer, lives, highlights, how mistakes are shown, auto-clearing notes, numbers
-  left, and input order.
-- Every game records its full event history, ready for the observation-log (XES) export.
+- **Open Sky**: play a **Moon** (6×6) or **Planet** (9×9) chart at **Easy**, **Medium**, **Hard** or
+  **Expert**. 150 checked charts per mode, each with exactly one solution; none repeats until you've
+  played the whole set.
+- **In a chart**: notes, undo, erase, a timer and optional **lives**. Correct numbers sparkle, rule
+  breaks shake and name the rule, and a win bursts into light.
+- **Saved Charts** and **Settings**, as before. Every game records its full event history, ready for
+  the observation-log (XES) export.
 
 ## Coming next
 
@@ -55,7 +52,7 @@ npm run typecheck
 npm run build      # production build into dist/ (includes sw.js)
 npm run preview    # serve dist/ locally
 npm run puzzles    # regenerate src/content/packs/*.json (deterministic, ~3 minutes)
-npm run icons      # regenerate public/icons/*.png (the Observatory star)
+npm run icons      # regenerate public/icons/*.png (the Violet Tide star)
 ```
 
 Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.

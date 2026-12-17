@@ -21,16 +21,6 @@
     1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%,
     0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 
-  /* Temporary aliases for screens not yet restyled (removed in plan 03.1 Task 7). */
-  --star: var(--entry);
-  --moon: var(--aurora-1);
-  --panel: #141B3A;
-  --panel-2: #1C2550;
-  --dim: #8A90B8;
-  --ok: #7FE0B0;
-  --line: rgba(255, 255, 255, 0.1);
-  --font-title: var(--font-display);
-  --font-body: var(--font-display);
   color-scheme: dark;
 }
 

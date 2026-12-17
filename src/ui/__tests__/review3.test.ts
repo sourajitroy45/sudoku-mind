@@ -3,17 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { skyCountLine } from '../copy';
 
 const read = (rel: string) => new TextDecoder().decode(readFileSync(fileURLToPath(new URL(rel, import.meta.url))));
-const theme = read('../theme.css'), board = read('../board.css'), screens = read('../screens.css'), sky = read('../sky.css');
-const skyCanvas = read('../SkyCanvas.tsx');
+const board = read('../board.css'), screens = read('../screens.css');
+// 0.3's sky text-shadow and SVG star-colour tests were retired in 0.3.1 with the old sky (StarLayers draws on canvas; text sits on glass).
 
-const hex = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const token = (name: string) => hex(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`).exec(theme)![1]);
-const over = (fg: number[], alpha: number, bg: number[]) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha));
-const lum = (rgb: number[]) => {
-  const [r, g, b] = rgb.map(v => v / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 // The 0.3 selected-cell wash test was superseded by 'selected cell keeps digits and mistakes readable' in theme.test.ts (Violet Tide).
 test('reduced motion still marks conflicting cells', () => {
@@ -27,11 +19,4 @@ test('The Sky shows no star count until history has loaded', () => {
 });
 test('the HUD title truncates instead of overlapping hearts or the save warning', () => {
   expect(screens).toMatch(/\.hud-title \{[^}]*min-width: 0[^}]*white-space: nowrap[^}]*text-overflow: ellipsis/);
-});
-test('text on The Sky stays readable over stars', () => {
-  expect(sky).toMatch(/\.sky-head, \.sky-menu \{[^}]*text-shadow:/);
-});
-test('star colours come from CSS, not var() in SVG attributes', () => {
-  expect(skyCanvas).not.toMatch(/="var\(/);
-  expect(sky).toMatch(/\.sky-star-core \{[^}]*fill: var\(--star\)/);
 });
