@@ -1,4 +1,5 @@
 import { PEERS, computeCandidates, digitsOf, hasConflict } from './grid';
+import { shuffle } from './rng';
 import type { Grid } from './types';
 
 
@@ -54,16 +55,8 @@ export function solveGrid(g: Grid): Grid | null {
 }
 
 export function fillRandom(rng: () => number): Grid {
-  const shuffle = (ds: number[]) => {
-    const a = [...ds];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
   const empty = Array(81).fill(0);
   let out: Grid | null = null;
-  search(empty, computeCandidates(empty), s => { out = s; return true; }, shuffle);
+  search(empty, computeCandidates(empty), s => { out = s; return true; }, ds => shuffle(ds, rng));
   return out!;
 }
