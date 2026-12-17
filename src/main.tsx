@@ -6,6 +6,9 @@ import '@fontsource/ibm-plex-mono/700.css';
 import './ui/theme.css';
 import { App } from './ui/App';
 
+// Ask the browser not to evict saved data under storage pressure.
+void navigator.storage?.persist?.();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

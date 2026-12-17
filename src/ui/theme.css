@@ -28,3 +28,7 @@ html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 
 .blink { animation: blink 1.2s steps(1) infinite; }
 .pulse { animation: pulse 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .blink, .pulse { animation: none; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 10;
+  bottom: max(16px, env(safe-area-inset-bottom)); min-height: 48px; padding: 14px 18px; font-size: 11px; white-space: nowrap;
+  background: var(--panel); border: 2px solid var(--glow); border-radius: 6px; cursor: pointer;
+  box-shadow: 0 0 18px rgba(57, 255, 136, 0.45); }
