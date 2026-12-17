@@ -1,7 +1,7 @@
 {
   "name": "sudoku-mind",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,8 +13,6 @@
     "icons": "tsx scripts/make-icons.ts"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/press-start-2p": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
