@@ -1,0 +1,30 @@
+:root {
+  --bg: #0B0B14; --panel: #141426; --glow: #39FF88; --text: #E6F7EE;
+  --dim: #5A6B62; --danger: #FF4D6D; --warn: #FFB000;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono);
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+#root { min-height: 100dvh; }
+.screen { min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+  max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
+.pixel { font-family: var(--font-pixel); letter-spacing: 1px; }
+.mono { font-family: var(--font-mono); }
+.dim { color: var(--dim); }
+.glow { color: var(--glow); text-shadow: 0 0 6px var(--glow), 0 0 18px rgba(57, 255, 136, 0.5); }
+.title { font-size: 22px; line-height: 1.6; margin: 0; }
+.press { font-size: 12px; }
+.foot { font-size: 12px; position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); }
+.btn { font-family: var(--font-pixel); font-size: 12px; color: var(--bg); background: var(--glow);
+  border: 0; border-radius: 6px; padding: 16px 20px; min-height: 48px; cursor: pointer;
+  box-shadow: 0 5px 0 #1f9e55, 0 0 18px rgba(57, 255, 136, 0.45); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f9e55, 0 0 10px rgba(57, 255, 136, 0.4); }
+.btn.ghost { background: transparent; color: var(--glow); border: 2px solid var(--glow); box-shadow: 0 0 10px rgba(57,255,136,.3); }
+@keyframes blink { 50% { opacity: 0.2; } }
+@keyframes pulse { 50% { text-shadow: 0 0 3px var(--glow), 0 0 8px rgba(57, 255, 136, 0.3); } }
+.blink { animation: blink 1.2s steps(1) infinite; }
+.pulse { animation: pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .blink, .pulse { animation: none; } }
