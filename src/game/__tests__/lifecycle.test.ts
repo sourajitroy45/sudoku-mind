@@ -40,3 +40,11 @@ test('replaying the events reproduces the grid', () => {
   g = selectCell(g, 1, clock()); g = enterSymbol(g, 5, clock()).game; g = erase(g, clock());
   expect(replayGrid(g)).toEqual(g.grid);
 });
+
+test('timeSoFar stops at the last event of a stored game; progress counts player-filled cells', async () => {
+  const { timeSoFar, progress } = await import('../game');
+  resetClock(0); let g = selectCell(start([0, 1, 2, 3]), 0, clock());   // started t=1000, last event t=2000
+  expect(timeSoFar(g)).toBe(1_000);
+  g = enterSymbol(g, 1, clock()).game;
+  expect(progress(g)).toBe(0.25);
+});

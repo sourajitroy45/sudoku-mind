@@ -256,3 +256,13 @@ export function remaining(g: Game): number[] {
   for (const v of g.grid) if (v) out[v]--;
   return out;
 }
+
+/** Play time of a stored game, counted up to its last recorded event (never time the app was closed). */
+export const timeSoFar = (g: Game): number => elapsed(g, g.events[g.events.length - 1]?.at ?? g.startedAt);
+
+/** Share of the non-given cells the player has filled, 0..1. */
+export function progress(g: Game): number {
+  let open = 0, filled = 0;
+  g.grid.forEach((v, i) => { if (!isGiven(g, i)) { open++; if (v) filled++; } });
+  return open ? filled / open : 1;
+}

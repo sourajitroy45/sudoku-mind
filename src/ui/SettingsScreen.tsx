@@ -1,0 +1,63 @@
+import type { ReactNode } from 'react';
+import type { Settings } from '../game/settings';
+import type { Go } from './route';
+import { useStore } from './store';
+
+type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
+
+function Row({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
+  return (
+    <div className="set-row">
+      <div className="set-text">
+        <span className="mono set-label">{label}</span>
+        {note && <span className="mono set-note">{note}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function SettingsScreen({ go }: { go: Go }) {
+  const { settings, setSettings, persistent } = useStore();
+  const toggle = (key: BoolKey, label: string, note?: string) => (
+    <Row label={label} note={note}>
+      <button className={`switch ${settings[key] ? 'on' : ''}`} role="switch" aria-checked={settings[key]} aria-label={label}
+        onClick={() => setSettings({ ...settings, [key]: !settings[key] })}>
+        <span className="pixel">{settings[key] ? 'ON' : 'OFF'}</span>
+      </button>
+    </Row>
+  );
+  function choice<K extends 'mistakeFeedback' | 'inputOrder'>(key: K, label: string, options: [Settings[K], string][]) {
+    return (
+      <div className="set-row column">
+        <span className="mono set-label">{label}</span>
+        <div className="seg" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+          {options.map(([value, text]) => (
+            <button key={value} className={`seg-btn mono small ${settings[key] === value ? 'on' : ''}`} aria-pressed={settings[key] === value}
+              onClick={() => setSettings({ ...settings, [key]: value })}>{text}</button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <main className="screen picker settings">
+      <header className="hud">
+        <button className="hud-back" onClick={() => go({ name: 'home' })} aria-label="Back to title">◀</button>
+        <span className="pixel glow hud-title">SETTINGS</span>
+        <span className="hud-id" />
+      </header>
+      {!persistent && <p className="mono set-warn">This browser is blocking storage, so progress won't be saved.</p>}
+      <h2 className="pixel pick-label">GAMEPLAY</h2>
+      {toggle('showTimer', 'Show timer')}
+      {toggle('livesOn', 'Lives (3 per game)', 'Applies to new games. While lives are on, every wrong entry is marked.')}
+      {toggle('highlightMatching', 'Highlight matching numbers')}
+      {toggle('highlightPeers', 'Highlight row, column and box')}
+      {choice('mistakeFeedback', 'Show mistakes', [['all', 'Every wrong entry'], ['rules', 'Only rule breaks'], ['none', 'None']])}
+      {toggle('autoClearNotes', 'Clear notes automatically')}
+      {toggle('showRemaining', 'Show how many of each are left')}
+      {choice('inputOrder', 'Input order', [['cellFirst', 'Cell, then number'], ['symbolFirst', 'Number, then cells']])}
+    </main>
+  );
+}

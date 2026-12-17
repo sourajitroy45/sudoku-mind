@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { elapsed, type Game } from '../game/game';
+import { timeSoFar, type Game } from '../game/game';
 import { listSaved } from '../storage/repo';
 import { formatTime, modeLabel } from './format';
 import type { Go } from './route';
@@ -20,7 +20,7 @@ export function Home({ go }: { go: Go }) {
         {latest && (
           <button className="btn ghost continue" onClick={() => go({ name: 'game', id: latest.id })}>
             CONTINUE
-            <span className="mono sub">{modeLabel(latest.size, latest.level)} · {formatTime(elapsed(latest, latest.runningSince ?? 0))}</span>
+            <span className="mono sub">{modeLabel(latest.size, latest.level)} · {formatTime(timeSoFar(latest))}</span>
           </button>
         )}
         {saved.length > 0 && (
