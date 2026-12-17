@@ -11,7 +11,7 @@ import { LOAD_ERROR, ending as endingOf, modeLabel } from './copy';
 import { formatTime } from './format';
 import { NumberPad } from './NumberPad';
 import type { Go } from './route';
-import { SkyCanvas } from './SkyCanvas';
+import { Burst } from './Burst';
 import { justStarted, nowClock, startGame } from './startGame';
 import { useStore } from './store';
 import './board.css';
@@ -29,6 +29,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [twinkle, setTwinkle] = useState<number | null>(null);
+  const [shake, setShake] = useState<number | null>(null);
   const [loadError, setLoadError] = useState(false);
   /** Opened while hidden: the first visible moment starts a new sitting. */
   const pendingSitting = useRef(false);
@@ -110,8 +111,9 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     if (result.kind === 'conflict' && visible) {
       setMessage({ text: result.message, tone: 'danger' });
       setFlash([...result.cells, cell]);
+      setShake(cell);
       window.clearTimeout(flashTimer.current);
-      flashTimer.current = window.setTimeout(() => setFlash([]), 600);
+      flashTimer.current = window.setTimeout(() => { setFlash([]); setShake(null); }, 600);
     } else if (result.kind === 'unproven' && visible) {
       setMessage({ text: result.message, tone: 'warn' });
     } else if (result.kind === 'correct') {
@@ -197,16 +199,15 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
 
   return (
     <>
-    <SkyCanvas constellations={false} />
     <main className={`screen arcade size-${game.size}`} style={{ ['--pad-rows' as string]: padRows }}>
       <header className="hud">
-        <button className="hud-back" onClick={back} aria-label="Back to title">◀</button>
+        <button className="hud-back" onClick={back} aria-label="Back to The Sky">◀</button>
         <span className="hud-title">{modeLabel(game.size, game.level)}</span>
         <span className="hud-right">
           {saveFailed && <span className="save-warn" role="status">Not saved</span>}
-          {hearts && <span className="hearts" aria-label={`${game.livesLeft} lives left`}>{hearts}</span>}
-          {settings.showTimer && <span className="timer">{formatTime(elapsed(game, Date.now()))}</span>}
-          {playing && <button className="hud-menu" onClick={() => setConfirmGiveUp(true)} aria-label="Give up">⋯</button>}
+          {hearts && <span className="glass chip hearts" aria-label={`${game.livesLeft} lives left`}>{hearts}</span>}
+          {settings.showTimer && <span className="glass chip timer">{formatTime(elapsed(game, Date.now()))}</span>}
+          {playing && <button className="glass hud-menu" onClick={() => setConfirmGiveUp(true)} aria-label="Give up">⋯</button>}
         </span>
       </header>
 
@@ -218,14 +219,16 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
         highlightMatching={settings.highlightMatching}
         armed={armed}
         twinkle={twinkle}
+        shake={shake}
         showSolution={!playing && game.status !== 'won'}
         onSelect={onSelect}
       />
 
       {ending ? (
-        <section className="ending" role="dialog" aria-label={ending.line}>
+        <section className="glass ending" role="dialog" aria-label={ending.line}>
+          {game.status === 'won' && <Burst />}
           {game.status === 'won' && <span className="star-rise" aria-hidden="true">✦</span>}
-          <p className={`title-serif ending-title ${ending.tone}`}>{ending.line}</p>
+          <p className={`ending-title ${ending.tone}`}>{ending.line}</p>
           <p className="dim ending-stats">{formatTime(game.elapsedMs)} · {game.mistakes} mistake{game.mistakes === 1 ? '' : 's'}</p>
           {loadError && <p className="load-error" role="alert">{LOAD_ERROR}</p>}
           <div className="ending-actions">
@@ -251,7 +254,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
 
       {confirmGiveUp && (
         <div className="overlay" role="dialog" aria-label="Give up?">
-          <p className="title-serif overlay-title">Give up this chart?</p>
+          <p className="overlay-title">Give up this chart?</p>
           <p className="dim">It counts as a loss, and Orrin shows you the solution.</p>
           <button className="btn" onClick={() => { setConfirmGiveUp(false); act(g => giveUp(g, nowClock())); }}>Give up</button>
           <button className="btn ghost" onClick={() => setConfirmGiveUp(false)}>Keep playing</button>

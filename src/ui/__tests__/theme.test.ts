@@ -36,3 +36,13 @@ test('fonts are system stacks', () => {
   expect(css).toContain("--font-display: -apple-system, 'SF Pro Display', system-ui, sans-serif");
   expect(css).toContain('--font-digits: ui-rounded, -apple-system, system-ui, sans-serif');
 });
+
+test('selected cell keeps digits and mistakes readable', () => {
+  const board = read('../board.css');
+  const sel = /\.cell\.sel \{[^}]*background: rgba\(123, 92, 255, ([0-9.]+)\)/.exec(board)!;
+  const tile = over([12, 14, 34], 0.45, hex('#05060F'));
+  const selected = over(hex('#7B5CFF'), Number(sel[1]), tile);
+  expect(ratio([255, 255, 255], selected)).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(hex('#5EF2DC'), selected)).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(hex('#FF6B8B'), selected)).toBeGreaterThanOrEqual(4.5);
+});

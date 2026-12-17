@@ -15,13 +15,7 @@ const lum = (rgb: number[]) => {
 };
 const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test('selected cell keeps wrong digits and notes readable (composite over the board panel)', () => {
-  const sel = /\.cell\.sel \{ background: rgba\(143, 184, 255, ([0-9.]+)\)/.exec(board)!;
-  const boardBg = over(token('panel'), 0.92, token('bg'));
-  const selected = over(hex('#8FB8FF'), Number(sel[1]), boardBg);
-  expect(ratio(token('danger'), selected)).toBeGreaterThanOrEqual(4.5);
-  expect(ratio(token('dim'), selected)).toBeGreaterThanOrEqual(4.5);
-});
+// The 0.3 selected-cell wash test was superseded by 'selected cell keeps digits and mistakes readable' in theme.test.ts (Violet Tide).
 test('reduced motion still marks conflicting cells', () => {
   expect(board).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.cell\.flash\s*\{[^}]*background:/);
 });
