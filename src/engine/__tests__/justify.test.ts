@@ -18,8 +18,11 @@ test('nextStepChain gives the easiest placement', () => {
 
 test('a wrong user entry on the board cannot help "prove" a wrong digit', async () => {
   const { parseGrid } = await import('../grid');
-  const arcade = (await import('../../content/arcade.json')).default;
-  const p = arcade.EASY.find(x => x.id === 'arc-E-001')!;
+  // v0.1 pack puzzle arc-E-001, inlined so the test doesn't depend on pack contents.
+  const p = {
+    puzzle: '5.6.1..79.......1.......64..2.93...1....6.....892.......5.48.....8..63..4.23...6.',
+    solution: '536412879847693215291587643624935781753861492189274536365148927918726354472359168',
+  };
   const solution = parseGrid(p.solution);
   const board = parseGrid(p.puzzle);
   expect(board[1]).toBe(0); expect(solution[1]).not.toBe(4); expect(solution[3]).not.toBe(8);

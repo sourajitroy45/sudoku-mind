@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import arcade from '../content/arcade.json';
+import EASY_PACK from '../content/packs/9-EASY.json'; // temporary bridge; screen removed in plan 02 Task 9
 import type { PuzzleRecord } from '../engine/types';
 import { type Game, erase, isComplete, newGame, placeDigit, select, undo } from '../game/play';
 import { Board } from './Board';
 import { NumberPad } from './NumberPad';
 import './board.css';
 
-const EASY = arcade.EASY as PuzzleRecord[];
+const EASY = EASY_PACK as PuzzleRecord[];
 
 function randomGame(exceptId?: string): Game {
   const pool = EASY.length > 1 ? EASY.filter(p => p.id !== exceptId) : EASY;
