@@ -1,6 +1,6 @@
-import { ALL } from '../grid';
+import { geometry } from '../geometry';
 import { findNakedPair, findPointingPair } from '../techniques/pairs';
-const blank = () => ({ grid: Array(81).fill(0), cands: Array(81).fill(ALL) });
+const blank = () => ({ geo: geometry(9), grid: Array(81).fill(0), cands: Array(81).fill(geometry(9).all) });
 const bits = (...d: number[]) => d.reduce((m, x) => m | (1 << x), 0);
 
 test('naked pair in row 0', () => {

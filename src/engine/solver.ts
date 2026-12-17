@@ -1,4 +1,4 @@
-import { PEERS, hasConflict, initState } from './grid';
+import { hasConflict, initState } from './grid';
 import { ALL_TECHNIQUES, TECHNIQUE_ORDER, findStep } from './techniques';
 import type { Band, Grid, SolverState, Step, TechniqueId } from './types';
 
@@ -11,10 +11,10 @@ export function applyStep(s: SolverState, step: Step): SolverState {
     grid[cell] = digit;
     cands[cell] = 0;
     const bit = 1 << digit;
-    for (const p of PEERS[cell]) cands[p] &= ~bit;
+    for (const p of s.geo.peers[cell]) cands[p] &= ~bit;
   }
   for (const { cell, digit } of step.eliminations) cands[cell] &= ~(1 << digit);
-  return { grid, cands };
+  return { geo: s.geo, grid, cands };
 }
 
 

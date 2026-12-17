@@ -1,7 +1,9 @@
-import { boxOf, colOf, rowOf } from '../engine/grid';
+import { geometry } from '../engine/geometry';
 import type { Game } from '../game/play';
 
 type Props = { game: Game; flash: number[]; onSelect: (cell: number) => void };
+
+const { boxOf, colOf, rowOf } = geometry(9);
 
 export function Board({ game, flash, onSelect }: Props) {
   const sel = game.selected;

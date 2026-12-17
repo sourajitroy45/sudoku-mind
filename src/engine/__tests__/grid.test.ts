@@ -1,4 +1,5 @@
-import { parseGrid, gridToString, PEERS, regionCells, ALL_REGIONS, computeCandidates, digitsOf, boxOf } from '../grid';
+import { parseGrid, gridToString, computeCandidates, digitsOf } from '../grid';
+import { geometry } from '../geometry';
 import { SOLVED, withHoles } from './fixtures';
 
 test('parse/serialise round-trip', () => {
@@ -10,10 +11,11 @@ test('parseGrid rejects bad input', () => {
   expect(() => parseGrid('x'.repeat(81))).toThrow('Invalid grid');
 });
 test('geometry', () => {
-  expect(PEERS[0]).toHaveLength(20); expect(PEERS[0]).not.toContain(0);
-  expect(boxOf(40)).toBe(4);
-  expect(regionCells({ kind: 'box', index: 8 })).toEqual([60, 61, 62, 69, 70, 71, 78, 79, 80]);
-  expect(ALL_REGIONS).toHaveLength(27);
+  const g = geometry(9);
+  expect(g.peers[0]).toHaveLength(20); expect(g.peers[0]).not.toContain(0);
+  expect(g.boxOf(40)).toBe(4);
+  expect(g.cellsOf({ kind: 'box', index: 8 })).toEqual([60, 61, 62, 69, 70, 71, 78, 79, 80]);
+  expect(g.regions).toHaveLength(27);
 });
 test('candidates', () => {
   const c = computeCandidates(withHoles([0]));

@@ -1,4 +1,7 @@
-import { PEERS, boxOf, colOf, parseGrid, rowOf } from '../engine/grid';
+import { geometry } from '../engine/geometry';
+import { parseGrid } from '../engine/grid';
+
+const { peers: PEERS, boxOf, colOf, rowOf } = geometry(9);
 import type { Grid, PuzzleRecord } from '../engine/types';
 
 export type Game = {

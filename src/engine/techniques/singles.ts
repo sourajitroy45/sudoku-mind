@@ -1,20 +1,21 @@
-import { ALL_REGIONS, PEERS, boxOf, countMask, digitsOf, hasDigit, regionCells } from '../grid';
+import { countMask, digitsOf, hasDigit } from '../grid';
 import type { Region, SolverState, Step } from '../types';
 
 /** A filled peer of `cell` holding `digit`, if any. */
 function blocker(s: SolverState, cell: number, digit: number): number | undefined {
-  return PEERS[cell].find(p => s.grid[p] === digit);
+  return s.geo.peers[cell].find(p => s.grid[p] === digit);
 }
 
 export function findFullHouse(s: SolverState): Step[] {
   const steps: Step[] = [];
-  for (const region of ALL_REGIONS) {
-    const cells = regionCells(region);
+  for (const region of s.geo.regions) {
+    const cells = s.geo.cellsOf(region);
     const empty = cells.filter(c => s.grid[c] === 0);
     if (empty.length !== 1) continue;
     const present = new Set(cells.map(c => s.grid[c]));
-    const digit = [1, 2, 3, 4, 5, 6, 7, 8, 9].find(d => !present.has(d));
-    if (digit === undefined) continue;
+    let digit = 0;
+    for (let d = 1; d <= s.geo.size; d++) if (!present.has(d)) { digit = d; break; }
+    if (digit === 0) continue;
     steps.push({
       technique: 'fullHouse',
       placement: { cell: empty[0], digit },
@@ -29,8 +30,8 @@ export function findFullHouse(s: SolverState): Step[] {
 function hiddenSinglesIn(s: SolverState, regions: Region[], technique: Step['technique']): Step[] {
   const steps: Step[] = [];
   for (const region of regions) {
-    const cells = regionCells(region);
-    for (let d = 1; d <= 9; d++) {
+    const cells = s.geo.cellsOf(region);
+    for (let d = 1; d <= s.geo.size; d++) {
       if (cells.some(c => s.grid[c] === d)) continue;
       const spots = cells.filter(c => s.grid[c] === 0 && hasDigit(s.cands[c], d));
       if (spots.length !== 1) continue;
@@ -53,18 +54,18 @@ function hiddenSinglesIn(s: SolverState, regions: Region[], technique: Step['tec
 }
 
 export const findHiddenSingleBox = (s: SolverState): Step[] =>
-  hiddenSinglesIn(s, ALL_REGIONS.filter(r => r.kind === 'box'), 'hiddenSingleBox');
+  hiddenSinglesIn(s, s.geo.regions.filter(r => r.kind === 'box'), 'hiddenSingleBox');
 
 export const findHiddenSingleLine = (s: SolverState): Step[] =>
-  hiddenSinglesIn(s, ALL_REGIONS.filter(r => r.kind !== 'box'), 'hiddenSingleLine');
+  hiddenSinglesIn(s, s.geo.regions.filter(r => r.kind !== 'box'), 'hiddenSingleLine');
 
 export function findNakedSingle(s: SolverState): Step[] {
   const steps: Step[] = [];
-  for (let cell = 0; cell < 81; cell++) {
+  for (let cell = 0; cell < s.geo.cells; cell++) {
     if (s.grid[cell] !== 0 || countMask(s.cands[cell]) !== 1) continue;
     const digit = digitsOf(s.cands[cell])[0];
     const evidence: number[] = [];
-    for (let d = 1; d <= 9; d++) {
+    for (let d = 1; d <= s.geo.size; d++) {
       if (d === digit) continue;
       const b = blocker(s, cell, d);
       if (b !== undefined) evidence.push(b);
@@ -73,7 +74,7 @@ export function findNakedSingle(s: SolverState): Step[] {
       technique: 'nakedSingle',
       placement: { cell, digit },
       eliminations: [],
-      focusRegion: { kind: 'box', index: boxOf(cell) },
+      focusRegion: { kind: 'box', index: s.geo.boxOf(cell) },
       evidenceCells: evidence,
     });
   }

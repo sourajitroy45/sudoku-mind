@@ -1,13 +1,20 @@
-import type { Grid } from '../types';
+import type { Grid, Size } from '../types';
 
-/** A valid solved grid: value = ((r*3 + floor(r/3) + c) % 9) + 1 */
-export const SOLVED: Grid = Array.from({ length: 81 }, (_, i) => {
-  const r = Math.floor(i / 9), c = i % 9;
-  return ((r * 3 + Math.floor(r / 3) + c) % 9) + 1;
-});
+const BOX: Record<Size, [number, number]> = { 6: [2, 3], 9: [3, 3], 12: [3, 4] };
 
-export const withHoles = (holes: number[]): Grid => {
-  const g = [...SOLVED];
+/** A valid solved grid: value(r, c) = ((r % boxRows) * boxCols + floor(r / boxRows) + c) % size + 1 */
+export function solvedGrid(size: Size): Grid {
+  const [boxRows, boxCols] = BOX[size];
+  return Array.from({ length: size * size }, (_, i) => {
+    const r = Math.floor(i / size), c = i % size;
+    return (((r % boxRows) * boxCols + Math.floor(r / boxRows) + c) % size) + 1;
+  });
+}
+
+export const SOLVED: Grid = solvedGrid(9);
+
+export const withHoles = (holes: number[], size: Size = 9): Grid => {
+  const g = solvedGrid(size);
   holes.forEach(h => (g[h] = 0));
   return g;
 };

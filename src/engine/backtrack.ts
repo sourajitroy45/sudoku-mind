@@ -1,4 +1,5 @@
-import { PEERS, computeCandidates, digitsOf, hasConflict } from './grid';
+import { geometryOf } from './geometry';
+import { computeCandidates, digitsOf, hasConflict } from './grid';
 import { shuffle } from './rng';
 import type { Grid } from './types';
 
@@ -6,7 +7,7 @@ import type { Grid } from './types';
 /** Empty cell with the fewest candidates; -1 if full, -2 on a dead cell. */
 function pickCell(g: Grid, cands: number[]): number {
   let best = -1, bestCount = 10;
-  for (let c = 0; c < 81; c++) {
+  for (let c = 0; c < g.length; c++) {
     if (g[c] !== 0) continue;
     const n = digitsOf(cands[c]).length;
     if (n === 0) return -2;
@@ -18,7 +19,7 @@ function pickCell(g: Grid, cands: number[]): number {
 function place(g: Grid, cands: number[], cell: number, d: number): [Grid, number[]] {
   const ng = [...g], nc = [...cands], bit = 1 << d;
   ng[cell] = d; nc[cell] = 0;
-  for (const p of PEERS[cell]) nc[p] &= ~bit;
+  for (const p of geometryOf(g).peers[cell]) nc[p] &= ~bit;
   return [ng, nc];
 }
 
