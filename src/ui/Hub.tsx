@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { timeSoFar, type Game } from '../game/game';
 import { starsFromHistory, type Star } from '../game/sky';
 import { listHistory, listSaved } from '../storage/repo';
-import { modeLabel } from './copy';
+import { modeLabel, skyCountLine } from './copy';
 import { formatTime } from './format';
 import type { Go } from './route';
 import { SkyCanvas } from './SkyCanvas';
@@ -12,22 +12,21 @@ import { useStore } from './store';
 export function Home({ go }: { go: Go }) {
   const { kv, persistent } = useStore();
   const [saved, setSaved] = useState<Game[]>([]);
-  const [stars, setStars] = useState<Star[]>([]);
+  const [stars, setStars] = useState<Star[] | null>(null);
   useEffect(() => {
     void listSaved(kv).then(setSaved);
     void listHistory(kv).then(h => setStars(starsFromHistory(h)));
   }, [kv]);
   const latest = saved[0];
-  const count = stars.length;
 
   return (
     <>
-      <SkyCanvas stars={stars} />
+      <SkyCanvas stars={stars ?? []} />
       <main className="screen sky-home">
         <header className="sky-head">
           <h1 className="title-serif sky-title">Sudoku Mind</h1>
           <p className="sky-sub">The Quiet Observatory</p>
-          <p className="sky-count">{count ? `${count} star${count === 1 ? '' : 's'} relit` : 'Your first star is waiting'}</p>
+          <p className="sky-count">{skyCountLine(stars ? stars.length : null) || '\u00a0'}</p>
           <p className="sky-caption">Orrin will teach you these soon</p>
         </header>
         <div className="sky-menu">

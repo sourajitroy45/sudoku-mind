@@ -27,7 +27,8 @@
 .cell.wrong { color: var(--danger); }
 .cell.revealed { color: var(--moon); }
 .cell.peer { background: rgba(143, 184, 255, 0.07); }
-.cell.sel { background: rgba(143, 184, 255, 0.22); box-shadow: inset 0 0 0 1.5px var(--moon); }
+/* A light wash keeps wrong digits and notes readable (≥ 4.5:1); the moonlight ring marks the selection. */
+.cell.sel { background: rgba(143, 184, 255, 0.07); box-shadow: inset 0 0 0 2px var(--moon); }
 .cell.match:not(.wrong) { text-shadow: 0 0 10px rgba(245, 199, 107, 0.75); }
 .cell:focus-visible { outline: 2px solid var(--star); outline-offset: -2px; }
 @keyframes flash { 0%, 100% { background: transparent; } 25%, 75% { background: rgba(255, 107, 107, 0.45); } }
@@ -70,3 +71,8 @@
 .overlay { position: fixed; inset: 0; z-index: 5; background: rgba(11, 16, 38, 0.92); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
 .overlay-title { font-size: 24px; margin: 0; color: var(--star); }
+
+/* The global rule stops the flash animation; keep conflicting cells marked with a static wash. */
+@media (prefers-reduced-motion: reduce) {
+  .cell.flash { background: rgba(255, 107, 107, 0.3); }
+}

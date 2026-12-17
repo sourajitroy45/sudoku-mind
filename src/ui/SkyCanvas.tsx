@@ -24,8 +24,8 @@ export function SkyCanvas({ stars = [], constellations = true }: { stars?: Star[
     <svg className="sky-canvas" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
         <radialGradient id="star-halo">
-          <stop offset="0%" stopColor="var(--star)" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="var(--star)" stopOpacity="0" />
+          <stop offset="0%" className="sky-halo-stop" stopOpacity="0.55" />
+          <stop offset="100%" className="sky-halo-stop" stopOpacity="0" />
         </radialGradient>
       </defs>
       {constellations && (
@@ -45,8 +45,8 @@ export function SkyCanvas({ stars = [], constellations = true }: { stars?: Star[
           const r = (1.6 + s.magnitude * 0.9) * 2.6;
           return (
             <g key={s.id} className="sky-star" style={{ animationDelay: `${(i * 0.37) % 6}s` }}>
-              <circle cx={s.x * W} cy={s.y * H} r={r * 3.2} fill="url(#star-halo)" />
-              <circle cx={s.x * W} cy={s.y * H} r={r} fill="var(--star)" />
+              <circle cx={s.x * W} cy={s.y * H} r={r * 2.2} fill="url(#star-halo)" />
+              <circle cx={s.x * W} cy={s.y * H} r={r} className="sky-star-core" />
             </g>
           );
         })}

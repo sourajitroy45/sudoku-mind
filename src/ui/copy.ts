@@ -28,6 +28,13 @@ const ENDINGS: Record<Exclude<GameStatus, 'playing'>, { line: string; tone: 'sta
 
 export const ending = (status: Exclude<GameStatus, 'playing'>) => ENDINGS[status];
 
+/** The line under the title on The Sky; empty until history has loaded (avoids a wrong flash). */
+export function skyCountLine(count: number | null): string {
+  if (count === null) return '';
+  if (count === 0) return 'Your first star is waiting';
+  return `${count} star${count === 1 ? '' : 's'} relit`;
+}
+
 /** Orrin's prologue, one card each. */
 export const PROLOGUE: string[] = [
   'Long ago, the night sky was a grid. Every star held a number, and every number had its place.',
