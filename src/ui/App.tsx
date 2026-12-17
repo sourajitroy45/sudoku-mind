@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { registerSW } from '../sw-register';
+import { Aurora } from './Aurora';
 import { useRoute, type Go, type Route } from './route';
 import { GameScreen } from './GameScreen';
 import { Home } from './Hub';
@@ -31,12 +32,15 @@ export function App() {
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
   useEffect(() => registerSW(apply => setApplyUpdate(() => apply)), []);
   const splash = (
-    <main className="screen center"><h1 className="title pulse">Sudoku Mind</h1></main>
+    <main className="screen center"><h1 className="title pulse">Sudoku <span className="grad-text">Mind</span></h1></main>
   );
   return (
+    <>
+    <Aurora />
     <StoreProvider fallback={splash}>
       <Screen route={route} go={go} />
       {applyUpdate && <UpdateToast onApply={applyUpdate} />}
     </StoreProvider>
+    </>
   );
 }
