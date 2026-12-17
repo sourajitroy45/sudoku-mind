@@ -2,6 +2,10 @@
 
 Date: 2026-12-17 · Status: draft for owner approval
 
+> **Amended by `2026-12-17-sudoku-mind-observatory-design.md`:** new story, names and
+> look (the retro-arcade theme is replaced), and the releases below are renumbered
+> (0.3 is the Observatory; v2's 0.3–0.7 become 0.4–0.8).
+
 This document supersedes `2026-12-16-sudoku-mind-design.md` wherever the two
 differ. Parts that carry over unchanged are named here and point back to that
 document ("the original design") for detail.
