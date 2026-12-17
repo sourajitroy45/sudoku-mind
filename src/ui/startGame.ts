@@ -1,0 +1,23 @@
+import { loadPack } from '../content/packs';
+import type { Level, Size } from '../engine/types';
+import { newGame, newGameId, type Clock, type Game } from '../game/game';
+import { modeId } from '../game/modes';
+import { pickPuzzle } from '../game/pick';
+import { gameSettingsOf, type Settings } from '../game/settings';
+import type { KV } from '../storage/kv';
+import { markPlayed, playedIds, resetPlayed, saveGame } from '../storage/repo';
+
+export const nowClock = (): Clock => ({ now: Date.now(), tzOffsetMin: -new Date().getTimezoneOffset() });
+
+/** Picks an unplayed puzzle for the mode, records it as played, creates and saves the game. */
+export async function startGame(kv: KV, settings: Settings, size: Size, level: Level): Promise<Game> {
+  const mode = modeId(size, level);
+  const pack = await loadPack(size, level);
+  const { record, newCycle } = pickPuzzle(pack, await playedIds(kv, mode), Math.random);
+  if (newCycle) await resetPlayed(kv, mode, [record.id]);
+  else await markPlayed(kv, mode, record.id);
+  const clock = nowClock();
+  const game = newGame(record, { id: newGameId(clock, Math.random), livesOn: settings.livesOn, settings: gameSettingsOf(settings) }, clock);
+  await saveGame(kv, game);
+  return game;
+}
