@@ -1,0 +1,161 @@
+<h2>Aurora Glass: four colour and layout themes</h2>
+<p class="subtitle">The same frosted-glass style in different skies, each with a slightly different home layout and keypad. Click your favourite. Mixing is fine, e.g. "Northern Lights colours with Nebula Gold's orb".</p>
+
+<style>
+  .vg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
+  @media (max-width: 1050px) { .vg { grid-template-columns: 1fr; } }
+  .v { border-radius: 18px; padding: 16px; background: #0d0f14; border: 1px solid #23262f; cursor: pointer; transition: transform .2s, border-color .2s; }
+  .v:hover { transform: translateY(-2px); }
+  .v.selected { border-color: #8b7bff; box-shadow: 0 0 0 2px #8b7bff55; }
+  .v h3 { margin: 2px 0; color: #f4f4f8; } .v .tag { color: #9aa0b4; font-size: 13px; margin: 0 0 12px; }
+  .sw { display: flex; gap: 6px; margin-bottom: 12px; } .sw i { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+  .phones { display: flex; gap: 12px; justify-content: center; }
+  .ph { width: 196px; height: 424px; border-radius: 30px; position: relative; overflow: hidden; flex: none; background: var(--bg);
+    box-shadow: 0 0 0 7px #1b1d24, 0 0 0 8px #2b2e38, 0 22px 50px rgba(0,0,0,.55);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif; color: #fff; }
+  .ph .island { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 58px; height: 17px; border-radius: 10px; background: #000; z-index: 9; }
+  .aur { position: absolute; inset: -40%; filter: blur(42px); opacity: var(--aur-op, .55); }
+  .aur i { position: absolute; border-radius: 50%; mix-blend-mode: screen; animation: drift 14s ease-in-out infinite alternate; }
+  .aur i:nth-child(1) { width: 60%; height: 40%; left: 8%; top: 16%; background: var(--c1); }
+  .aur i:nth-child(2) { width: 55%; height: 36%; left: 40%; top: 30%; background: var(--c2); animation-duration: 18s; }
+  .aur i:nth-child(3) { width: 45%; height: 30%; left: 18%; top: 56%; background: var(--c3); animation-duration: 22s; }
+  @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(12%,-8%) scale(1.15); } }
+  .stars { position: absolute; inset: 0; opacity: .8; animation: tw 4s ease-in-out infinite; background-image:
+    radial-gradient(1px 1px at 20% 12%, #fff, transparent), radial-gradient(1px 1px at 80% 22%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 62% 8%, #fff, transparent), radial-gradient(1px 1px at 35% 44%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 62%, #fff, transparent), radial-gradient(1px 1px at 10% 72%, #fff, transparent); }
+  @keyframes tw { 50% { opacity: .35; } }
+  .glass { background: rgba(255,255,255,var(--glass,.08)); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 18px; }
+  .ct { position: absolute; inset: 0; padding: 34px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .eyebrow { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .title { font-size: 24px; font-weight: 800; letter-spacing: -.6px; line-height: 1.05; }
+  .grad { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cta { border-radius: 16px; padding: 12px; text-align: center; font-weight: 700; font-size: 13px; color: var(--cta-ink, #fff); background: var(--accent); box-shadow: 0 10px 30px var(--glow); }
+  .cont { padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .cont .mini { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 11px; color: var(--cta-ink, #fff); }
+  .cont p { margin: 0; font-size: 11px; font-weight: 600; } .cont span { font-size: 9px; color: rgba(255,255,255,.62); }
+  .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); margin-top: 5px; overflow: hidden; } .bar i { display: block; height: 100%; width: 62%; background: var(--accent); }
+  .board { display: grid; grid-template-columns: repeat(9, 1fr); padding: 6px; gap: 2px; }
+  .board i { aspect-ratio: 1; border-radius: 5px; background: rgba(255,255,255,.06); display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 700; }
+  .board i.e { color: var(--entry); text-shadow: 0 0 8px var(--glow); } .board i.p { background: rgba(255,255,255,.12); }
+  .board i.s { background: var(--sel); box-shadow: 0 0 12px var(--glow); }
+  .hud { display: flex; justify-content: space-between; align-items: center; font-size: 10px; }
+  .pill { padding: 5px 9px; font-weight: 600; border-radius: 12px; }
+  .hint { padding: 8px 10px; font-size: 10px; color: rgba(255,255,255,.85); }
+
+  /* layout pieces */
+  .ring { margin: 4px auto; width: 124px; height: 124px; border-radius: 50%; position: relative; display: grid; place-items: center;
+    background: conic-gradient(from 210deg, var(--c1), var(--c2) 62%, rgba(255,255,255,.08) 62%); }
+  .ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: rgba(8,10,26,.8); }
+  .ring b { position: relative; font-size: 30px; font-weight: 800; } .ring small { position: relative; display: block; font-size: 9px; color: rgba(255,255,255,.65); text-align: center; }
+  .orbit { position: absolute; inset: -4px; animation: orbit 6s linear infinite; } .orbit::after { content: ''; position: absolute; top: -3px; left: 50%; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px var(--c1); }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  .carousel { display: flex; gap: 8px; overflow: hidden; margin: 0 -14px; padding: 0 14px; }
+  .carousel .glass { flex: none; width: 112px; padding: 10px; } .carousel b { display: block; font-size: 11px; } .carousel span { font-size: 9px; color: rgba(255,255,255,.62); }
+  .cmap { height: 132px; position: relative; overflow: hidden; }
+  .cmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tabs { margin-top: auto; display: grid; grid-template-columns: repeat(4,1fr); padding: 7px 4px; font-size: 8.5px; text-align: center; color: rgba(255,255,255,.6); }
+  .tabs b { display: block; font-size: 13px; margin-bottom: 2px; } .tabs .on { color: #fff; }
+  .orb { margin: 0 auto; width: 120px; height: 120px; border-radius: 50%; position: relative; animation: breathe 5s ease-in-out infinite;
+    background: radial-gradient(circle at 35% 30%, #fff6dc 0%, var(--c1) 30%, var(--c2) 62%, #10123a 100%);
+    box-shadow: 0 0 0 1.5px rgba(255,214,140,.7), 0 0 50px var(--glow), inset -14px -16px 30px rgba(0,0,0,.45); }
+  .orb::after { content: '42'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  @keyframes breathe { 50% { transform: scale(1.04); box-shadow: 0 0 0 1.5px rgba(255,214,140,.9), 0 0 70px var(--glow), inset -14px -16px 30px rgba(0,0,0,.45); } }
+  .chips { display: flex; gap: 6px; justify-content: center; } .chips div { padding: 6px 9px; font-size: 9.5px; font-weight: 600; border-radius: 99px; }
+  .keys5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; } .keys5 div { padding: 8px 0; text-align: center; font-weight: 700; font-size: 13px; border-radius: 12px; }
+  .keysRound { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; justify-items: center; }
+  .keysRound div { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .sheet { margin: 0 -14px -14px; padding: 12px 14px 16px; border-radius: 22px 22px 0 0; }
+  .keysLine { display: grid; grid-template-columns: repeat(9,1fr); text-align: center; font-weight: 700; font-size: 14px; }
+  .keysGold { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; } .keysGold div { padding: 8px 0; text-align: center; font-weight: 700; font-size: 13px; border-radius: 12px; border: 1px solid rgba(255,214,140,.55); color: #ffd98a; background: rgba(255,214,140,.06); }
+
+  /* palettes */
+  .v1 .ph { --bg:#05060f; --c1:#7b5cff; --c2:#18d4c1; --c3:#2f6bff; --accent: linear-gradient(90deg,#7b5cff,#18d4c1); --entry:#5ef2dc; --glow: rgba(24,212,193,.35); --sel: rgba(123,92,255,.5); }
+  .v2 .ph { --bg:#120612; --c1:#ff5fa2; --c2:#ffb36b; --c3:#a855f7; --accent: linear-gradient(90deg,#ff5fa2,#ffb36b); --entry:#ffc48a; --glow: rgba(255,95,162,.35); --sel: rgba(255,95,162,.45); --aur-op:.5; }
+  .v3 .ph { --bg:#020a12; --c1:#22e39a; --c2:#14b8d4; --c3:#3b82f6; --accent: linear-gradient(90deg,#22e39a,#14b8d4); --entry:#6ff5c0; --glow: rgba(34,227,154,.35); --sel: rgba(34,227,154,.4); --cta-ink:#03251a; --aur-op:.5; }
+  .v4 .ph { --bg:#060818; --c1:#4f46e5; --c2:#6d28d9; --c3:#1e3a8a; --accent: linear-gradient(90deg,#f6c86a,#ffdf9e); --entry:#ffd98a; --glow: rgba(246,200,106,.35); --sel: rgba(246,200,106,.35); --cta-ink:#2a1a00; --aur-op:.6; }
+</style>
+
+<div class="vg">
+  <!-- 1 -->
+  <div class="v v1" data-choice="violet-teal" onclick="toggleSelect(this)">
+    <h3>1 · Violet Tide</h3>
+    <p class="tag">The original: violet and teal aurora, progress ring with an orbiting star, square glass keys.</p>
+    <div class="sw"><i style="background:#7b5cff"></i><i style="background:#18d4c1"></i><i style="background:#2f6bff"></i><i style="background:#05060f"></i></div>
+    <div class="phones">
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div><div class="stars"></div>
+        <div class="ct"><div class="eyebrow">The Quiet Observatory</div><div class="title">Sudoku <span class="grad">Mind</span></div>
+          <div class="ring"><div class="orbit"></div><div><b>42</b><small>stars relit</small></div></div>
+          <div class="glass cont"><div class="mini">9×9</div><div style="flex:1"><p>Continue · Planet Hard</p><span>12:04 · 62% charted</span><div class="bar"><i></i></div></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="glass" style="padding:10px;font-size:10px;text-align:center">Constellations</div><div class="glass" style="padding:10px;font-size:10px;text-align:center">Logbook</div></div>
+          <div class="cta" style="margin-top:auto">Open Sky</div></div></div>
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div>
+        <div class="ct"><div class="hud"><div class="glass pill">‹</div><b style="font-size:11px">Planet · Hard</b><div class="glass pill">4:12</div></div>
+          <div class="glass board"><i>5</i><i></i><i>3</i><i class="p"></i><i>7</i><i></i><i></i><i class="e">1</i><i></i><i class="p"></i><i class="e">6</i><i class="p"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i>9</i><i>8</i><i class="p"></i><i></i><i></i><i></i><i>6</i><i></i><i>8</i><i></i><i></i><i class="p"></i><i>6</i><i></i><i></i><i></i><i>3</i><i>4</i><i></i><i></i><i class="e">8</i><i></i><i>3</i><i></i><i></i><i>1</i><i>7</i><i></i><i></i><i class="p"></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i>6</i><i></i><i class="p"></i><i></i><i></i><i>2</i><i>8</i><i></i><i></i><i></i><i></i><i>4</i><i>1</i><i>9</i><i></i><i></i><i>5</i><i></i><i></i><i></i><i class="p"></i><i>8</i><i></i><i></i><i>7</i><i>9</i></div>
+          <div class="glass hint">✨ Glimmer: look at box 5. Where can a 4 go?</div>
+          <div class="keys5"><div class="glass">1</div><div class="glass">2</div><div class="glass">3</div><div class="glass">4</div><div class="glass">5</div><div class="glass">6</div><div class="glass">7</div><div class="glass">8</div><div class="glass">9</div><div class="glass">✎</div></div></div></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="v v2" data-choice="rose-dawn" onclick="toggleSelect(this)">
+    <h3>2 · Rose Dawn</h3>
+    <p class="tag">Warm sunrise aurora, pink to amber. A swipeable row of constellation cards, round keys.</p>
+    <div class="sw"><i style="background:#ff5fa2"></i><i style="background:#ffb36b"></i><i style="background:#a855f7"></i><i style="background:#120612"></i></div>
+    <div class="phones">
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div><div class="stars"></div>
+        <div class="ct"><div class="eyebrow">Good evening, apprentice</div><div class="title">42 stars<br><span class="grad">relit tonight</span></div>
+          <div class="glass cont"><div class="mini">9×9</div><div style="flex:1"><p>Continue · Planet Hard</p><span>12:04 · 62% charted</span><div class="bar"><i></i></div></div></div>
+          <div class="eyebrow" style="margin-top:4px">Constellations</div>
+          <div class="carousel"><div class="glass"><b>The Lens</b><span>Hidden singles · 4/5</span></div><div class="glass"><b>Twin Mirrors</b><span>Naked pairs · new</span></div><div class="glass"><b>Crossed Sextant</b><span>X-Wing · locked</span></div></div>
+          <div class="cta" style="margin-top:auto">Open Sky</div></div></div>
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div>
+        <div class="ct"><div class="hud"><div class="glass pill">‹</div><b style="font-size:11px">Planet · Hard</b><div class="glass pill">❤❤♡ · 4:12</div></div>
+          <div class="glass board"><i>5</i><i></i><i>3</i><i class="p"></i><i>7</i><i></i><i></i><i class="e">1</i><i></i><i class="p"></i><i class="e">6</i><i class="p"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i>9</i><i>8</i><i class="p"></i><i></i><i></i><i></i><i>6</i><i></i><i>8</i><i></i><i></i><i class="p"></i><i>6</i><i></i><i></i><i></i><i>3</i><i>4</i><i></i><i></i><i class="e">8</i><i></i><i>3</i><i></i><i></i><i>1</i><i>7</i><i></i><i></i><i class="p"></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i>6</i><i></i><i class="p"></i><i></i><i></i><i>2</i><i>8</i><i></i><i></i><i></i><i></i><i>4</i><i>1</i><i>9</i><i></i><i></i><i>5</i><i></i><i></i><i></i><i class="p"></i><i>8</i><i></i><i></i><i>7</i><i>9</i></div>
+          <div class="glass hint">✨ Glimmer: look at box 5. Where can a 4 go?</div>
+          <div class="keysRound"><div class="glass">1</div><div class="glass">2</div><div class="glass">3</div><div class="glass">4</div><div class="glass">5</div><div class="glass">6</div><div class="glass">7</div><div class="glass">8</div><div class="glass">9</div><div class="glass">✎</div></div></div></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="v v3" data-choice="northern-lights" onclick="toggleSelect(this)">
+    <h3>3 · Northern Lights</h3>
+    <p class="tag">A true aurora: emerald and cyan over midnight blue. A live constellation map, tab bar navigation, keypad in a glass sheet.</p>
+    <div class="sw"><i style="background:#22e39a"></i><i style="background:#14b8d4"></i><i style="background:#3b82f6"></i><i style="background:#020a12"></i></div>
+    <div class="phones">
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div><div class="stars"></div>
+        <div class="ct"><div class="eyebrow">The Quiet Observatory</div><div class="title">Your <span class="grad">sky</span></div>
+          <div class="glass cmap"><svg viewBox="0 0 170 132"><g stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none"><path d="M18 30 L44 22 L66 40 L58 66"/><path d="M100 24 L126 40 L150 30 L140 62 L118 70"/><path d="M40 100 L70 92 L96 108 L124 98"/></g><g fill="#6ff5c0"><circle cx="18" cy="30" r="3"/><circle cx="44" cy="22" r="3"/><circle cx="66" cy="40" r="3"/><circle cx="100" cy="24" r="3"/><circle cx="126" cy="40" r="3"/></g><g fill="rgba(255,255,255,.35)"><circle cx="58" cy="66" r="2.5"/><circle cx="150" cy="30" r="2.5"/><circle cx="140" cy="62" r="2.5"/><circle cx="118" cy="70" r="2.5"/><circle cx="40" cy="100" r="2.5"/><circle cx="70" cy="92" r="2.5"/><circle cx="96" cy="108" r="2.5"/><circle cx="124" cy="98" r="2.5"/></g></svg><span style="position:absolute;left:10px;bottom:8px;font-size:9px;color:rgba(255,255,255,.75)">42 stars relit · 2 of 12 constellations</span></div>
+          <div class="glass cont"><div class="mini">9×9</div><div style="flex:1"><p>Continue · Planet Hard</p><span>12:04 · 62% charted</span><div class="bar"><i></i></div></div></div>
+          <div class="cta">Open Sky</div>
+          <div class="glass tabs"><div class="on"><b>✦</b>Sky</div><div><b>▦</b>Play</div><div><b>☾</b>Learn</div><div><b>☰</b>Logbook</div></div></div></div>
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div>
+        <div class="ct"><div class="hud"><div class="glass pill">‹</div><b style="font-size:11px">Planet · Hard</b><div class="glass pill">4:12</div></div>
+          <div class="glass board"><i>5</i><i></i><i>3</i><i class="p"></i><i>7</i><i></i><i></i><i class="e">1</i><i></i><i class="p"></i><i class="e">6</i><i class="p"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i>9</i><i>8</i><i class="p"></i><i></i><i></i><i></i><i>6</i><i></i><i>8</i><i></i><i></i><i class="p"></i><i>6</i><i></i><i></i><i></i><i>3</i><i>4</i><i></i><i></i><i class="e">8</i><i></i><i>3</i><i></i><i></i><i>1</i><i>7</i><i></i><i></i><i class="p"></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i>6</i><i></i><i class="p"></i><i></i><i></i><i>2</i><i>8</i><i></i><i></i><i></i><i></i><i>4</i><i>1</i><i>9</i><i></i><i></i><i>5</i><i></i><i></i><i></i><i class="p"></i><i>8</i><i></i><i></i><i>7</i><i>9</i></div>
+          <div class="glass hint">✨ Glimmer: look at box 5. Where can a 4 go?</div>
+          <div class="glass sheet" style="margin-top:auto"><div class="keysLine"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div></div>
+            <div style="display:flex;justify-content:space-around;font-size:9px;color:rgba(255,255,255,.7);margin-top:9px"><span>↶ Undo</span><span>⌫ Erase</span><span>✎ Notes</span><span>✨ Hint</span></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="v v4" data-choice="nebula-gold" onclick="toggleSelect(this)">
+    <h3>4 · Nebula Gold</h3>
+    <p class="tag">Deep indigo nebula with starlight-gold accents (closest to the Observatory story). A breathing golden orb, stat chips, gold-edged keys.</p>
+    <div class="sw"><i style="background:#4f46e5"></i><i style="background:#6d28d9"></i><i style="background:#f6c86a"></i><i style="background:#060818"></i></div>
+    <div class="phones">
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div><div class="stars"></div>
+        <div class="ct"><div class="eyebrow">The Quiet Observatory</div><div class="title">Sudoku <span class="grad">Mind</span></div>
+          <div class="orb"></div>
+          <div class="chips"><div class="glass">🔥 6 nights</div><div class="glass">Navigator</div><div class="glass">81% clean</div></div>
+          <div class="glass cont"><div class="mini">9×9</div><div style="flex:1"><p>Continue · Planet Hard</p><span>12:04 · 62% charted</span><div class="bar"><i></i></div></div></div>
+          <div class="cta" style="margin-top:auto">Open Sky</div></div></div>
+      <div class="ph"><div class="island"></div><div class="aur"><i></i><i></i><i></i></div>
+        <div class="ct"><div class="hud"><div class="glass pill">‹</div><b style="font-size:11px">Planet · Hard</b><div class="glass pill">✦ ×5 · 4:12</div></div>
+          <div class="glass board"><i>5</i><i></i><i>3</i><i class="p"></i><i>7</i><i></i><i></i><i class="e">1</i><i></i><i class="p"></i><i class="e">6</i><i class="p"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i>9</i><i>8</i><i class="p"></i><i></i><i></i><i></i><i>6</i><i></i><i>8</i><i></i><i></i><i class="p"></i><i>6</i><i></i><i></i><i></i><i>3</i><i>4</i><i></i><i></i><i class="e">8</i><i></i><i>3</i><i></i><i></i><i>1</i><i>7</i><i></i><i></i><i class="p"></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i>6</i><i></i><i class="p"></i><i></i><i></i><i>2</i><i>8</i><i></i><i></i><i></i><i></i><i>4</i><i>1</i><i>9</i><i></i><i></i><i>5</i><i></i><i></i><i></i><i class="p"></i><i>8</i><i></i><i></i><i>7</i><i>9</i></div>
+          <div class="glass hint">✨ Glimmer: look at box 5. Where can a 4 go?</div>
+          <div class="keysGold"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>✎</div></div></div></div>
+    </div>
+  </div>
+</div>
