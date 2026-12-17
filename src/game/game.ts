@@ -1,0 +1,258 @@
+import { geometry, symbolOf } from '../engine/geometry';
+import { parseGrid } from '../engine/grid';
+import type { Grid, Level, PuzzleRecord, Size } from '../engine/types';
+import type { GameSettings } from './settings';
+
+export const START_LIVES = 3;
+
+export type Clock = { now: number; tzOffsetMin: number };
+
+export type Activity =
+  | 'Game Started' | 'Game Paused' | 'Game Resumed' | 'Game Won' | 'Game Lost' | 'Game Given Up' | 'Game Abandoned'
+  | 'Cell Selected' | 'Correct Entry' | 'Wrong Entry: Rule Break' | 'Wrong Entry: Not Proven' | 'Erase' | 'Undo'
+  | 'Note Added' | 'Note Removed' | 'Life Lost' | 'Out of Lives';
+
+export type EventAttrs = Partial<{
+  cell: number; symbol: number; previousValue: number; rework: boolean; mistakesSoFar: number;
+  livesLeft: number; emptyCellsLeft: number; notesMode: boolean; elapsedMs: number; sitting: number;
+}>;
+
+export type GameEvent = { activity: Activity; at: number; tzOffsetMin: number; attrs: EventAttrs };
+export type GameStatus = 'playing' | 'won' | 'lost' | 'gaveUp' | 'abandoned';
+export type Snapshot = { grid: Grid; notes: number[]; cell: number };
+
+/** Plain JSON: stored as-is. Each game keeps its own puzzle and solution. */
+export type Game = {
+  id: string; puzzleId: string; size: Size; level: Level; mode: 'play';
+  puzzle: string; solution: string;
+  grid: Grid; notes: number[]; selected: number | null; notesMode: boolean;
+  /** touched[cell]: the player has entered a symbol there at some point (for rework). */
+  touched: boolean[];
+  undoStack: Snapshot[];
+  mistakes: number; livesOn: boolean; livesLeft: number;
+  status: GameStatus; startedAt: number; finishedAt: number | null;
+  elapsedMs: number; runningSince: number | null; sitting: number;
+  settings: GameSettings; events: GameEvent[];
+};
+
+export type EntryResult =
+  | { kind: 'correct' }
+  | { kind: 'conflict'; cells: number[]; message: string }
+  | { kind: 'unproven'; message: 'Not proven — what forces this?' }
+  | { kind: 'note' }
+  | { kind: 'ignored' };
+
+const parsed = new Map<string, Grid>();
+function gridOf(s: string): Grid {
+  let g = parsed.get(s);
+  if (!g) { g = parseGrid(s); parsed.set(s, g); }
+  return g;
+}
+const solutionOf = (g: Game) => gridOf(g.solution);
+export const isGiven = (g: Game, cell: number) => g.puzzle[cell] !== '.';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** `sm-YYYYMMDD-HHMMSS-xxxx` from local time plus 4 base-36 characters. */
+export function newGameId(clock: Clock, rand: () => number): string {
+  const d = new Date(clock.now + clock.tzOffsetMin * 60_000);
+  const stamp = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
+  let suffix = '';
+  for (let i = 0; i < 4; i++) suffix += Math.floor(rand() * 36).toString(36);
+  return `sm-${stamp}-${suffix}`;
+}
+
+export const elapsed = (g: Game, now: number): number =>
+  g.elapsedMs + (g.runningSince !== null ? Math.max(0, now - g.runningSince) : 0);
+
+/** Appends an event carrying the common attributes of the (already updated) game. */
+function withEvent(g: Game, activity: Activity, attrs: EventAttrs, clock: Clock, at = clock.now): Game {
+  const common: EventAttrs = {
+    notesMode: g.notesMode,
+    elapsedMs: elapsed(g, at),
+    sitting: g.sitting,
+    mistakesSoFar: g.mistakes,
+    emptyCellsLeft: g.grid.filter(v => v === 0).length,
+    ...(g.livesOn ? { livesLeft: g.livesLeft } : {}),
+  };
+  return { ...g, events: [...g.events, { activity, at, tzOffsetMin: clock.tzOffsetMin, attrs: { ...common, ...attrs } }] };
+}
+
+export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean; settings: GameSettings }, clock: Clock): Game {
+  const grid = [...gridOf(rec.puzzle)];
+  const cells = grid.length;
+  const g: Game = {
+    id: opts.id, puzzleId: rec.id, size: rec.size, level: rec.level, mode: 'play',
+    puzzle: rec.puzzle, solution: rec.solution,
+    grid, notes: Array(cells).fill(0), selected: null, notesMode: false,
+    touched: Array(cells).fill(false), undoStack: [],
+    mistakes: 0, livesOn: opts.livesOn, livesLeft: opts.livesOn ? START_LIVES : 0,
+    status: 'playing', startedAt: clock.now, finishedAt: null,
+    elapsedMs: 0, runningSince: clock.now, sitting: 1,
+    settings: opts.settings, events: [],
+  };
+  return withEvent(g, 'Game Started', {}, clock);
+}
+
+export function selectCell(g: Game, cell: number, clock: Clock): Game {
+  if (g.status !== 'playing' || g.selected === cell) return g;
+  return withEvent({ ...g, selected: cell }, 'Cell Selected', { cell }, clock);
+}
+
+export const toggleNotesMode = (g: Game): Game => (g.status === 'playing' ? { ...g, notesMode: !g.notesMode } : g);
+
+export const withSettings = (g: Game, s: GameSettings): Game => ({ ...g, settings: s });
+
+export const findConflicts = (g: Game, cell: number, d: number): number[] =>
+  geometry(g.size).peers[cell].filter(p => g.grid[p] === d);
+
+export function conflictMessage(size: Size, cell: number, other: number, d: number): string {
+  const geo = geometry(size), s = symbolOf(d);
+  if (geo.rowOf(cell) === geo.rowOf(other)) return `Row ${geo.rowOf(cell) + 1} already has a ${s}`;
+  if (geo.colOf(cell) === geo.colOf(other)) return `Column ${geo.colOf(cell) + 1} already has a ${s}`;
+  return `Box ${geo.boxOf(cell) + 1} already has a ${s}`;
+}
+
+const snapshot = (g: Game, cell: number): Snapshot => ({ grid: g.grid, notes: g.notes, cell });
+
+export function enterSymbol(g: Game, d: number, clock: Clock): { game: Game; result: EntryResult } {
+  const ignored = { game: g, result: { kind: 'ignored' } as const };
+  if (g.status !== 'playing' || g.selected === null) return ignored;
+  const cell = g.selected;
+  if (isGiven(g, cell)) return ignored;
+
+  if (g.notesMode) {
+    if (g.grid[cell] !== 0) return ignored;
+    const notes = [...g.notes];
+    const adding = (notes[cell] & (1 << d)) === 0;
+    notes[cell] ^= 1 << d;
+    const next = { ...g, notes, undoStack: [...g.undoStack, snapshot(g, cell)] };
+    return { game: withEvent(next, adding ? 'Note Added' : 'Note Removed', { cell, symbol: d }, clock), result: { kind: 'note' } };
+  }
+
+  if (g.grid[cell] === d) return ignored;
+  const geo = geometry(g.size);
+  const grid = [...g.grid]; grid[cell] = d;
+  const notes = [...g.notes]; notes[cell] = 0;
+  if (g.settings.autoClearNotes) for (const p of geo.peers[cell]) notes[p] &= ~(1 << d);
+  const touched = [...g.touched]; touched[cell] = true;
+  const conflicts = findConflicts(g, cell, d);
+  const correct = d === solutionOf(g)[cell];
+  const attrs: EventAttrs = { cell, symbol: d, previousValue: g.grid[cell], rework: g.touched[cell] };
+  const next: Game = {
+    ...g, grid, notes, touched,
+    undoStack: [...g.undoStack, snapshot(g, cell)],
+    mistakes: correct ? g.mistakes : g.mistakes + 1,
+  };
+
+  if (correct) {
+    let game = withEvent(next, 'Correct Entry', attrs, clock);
+    if (isComplete(game)) game = finish(game, 'won', 'Game Won', clock);
+    return { game, result: { kind: 'correct' } };
+  }
+
+  const ruleBreak = conflicts.length > 0;
+  let game = withEvent(next, ruleBreak ? 'Wrong Entry: Rule Break' : 'Wrong Entry: Not Proven', attrs, clock);
+  if (game.livesOn) {
+    game = withEvent({ ...game, livesLeft: game.livesLeft - 1 }, 'Life Lost', { cell }, clock);
+    if (game.livesLeft <= 0) {
+      game = withEvent(game, 'Out of Lives', {}, clock);
+      game = finish(game, 'lost', 'Game Lost', clock);
+    }
+  }
+  return {
+    game,
+    result: ruleBreak
+      ? { kind: 'conflict', cells: conflicts, message: conflictMessage(g.size, cell, conflicts[0], d) }
+      : { kind: 'unproven', message: 'Not proven — what forces this?' },
+  };
+}
+
+export function erase(g: Game, clock: Clock): Game {
+  if (g.status !== 'playing' || g.selected === null || isGiven(g, g.selected)) return g;
+  const cell = g.selected;
+  if (g.grid[cell] !== 0) {
+    const grid = [...g.grid]; grid[cell] = 0;
+    return withEvent({ ...g, grid, undoStack: [...g.undoStack, snapshot(g, cell)] }, 'Erase', { cell, previousValue: g.grid[cell] }, clock);
+  }
+  if (g.notes[cell] !== 0) {
+    const notes = [...g.notes]; notes[cell] = 0;
+    return withEvent({ ...g, notes, undoStack: [...g.undoStack, snapshot(g, cell)] }, 'Erase', { cell, previousValue: 0 }, clock);
+  }
+  return g;
+}
+
+export function undo(g: Game, clock: Clock): Game {
+  if (g.status !== 'playing' || g.undoStack.length === 0) return g;
+  const snap = g.undoStack[g.undoStack.length - 1];
+  const before = g.grid[snap.cell];
+  const next = { ...g, grid: snap.grid, notes: snap.notes, selected: snap.cell, undoStack: g.undoStack.slice(0, -1) };
+  return withEvent(next, 'Undo', { cell: snap.cell, symbol: snap.grid[snap.cell], previousValue: before }, clock);
+}
+
+/** Stops the timer, stamps the end and records the ending activity. */
+function finish(g: Game, status: Exclude<GameStatus, 'playing'>, activity: Activity, clock: Clock): Game {
+  const stopped: Game = { ...g, elapsedMs: elapsed(g, clock.now), runningSince: null, finishedAt: clock.now, status };
+  return withEvent(stopped, activity, {}, clock);
+}
+
+export function pause(g: Game, clock: Clock): Game {
+  if (g.status !== 'playing' || g.runningSince === null) return g;
+  return withEvent({ ...g, elapsedMs: elapsed(g, clock.now), runningSince: null }, 'Game Paused', {}, clock);
+}
+
+/**
+ * Restarts the timer. `newSitting` marks coming back to a saved game. If the timer is
+ * still running then, the app was killed without a pause: the open run is closed at the
+ * last recorded event so closed time never counts.
+ */
+export function resume(g: Game, clock: Clock, newSitting: boolean): Game {
+  if (g.status !== 'playing') return g;
+  let next = g;
+  if (next.runningSince !== null) {
+    if (!newSitting) return g;
+    const closeAt = Math.max(next.runningSince, next.events[next.events.length - 1]?.at ?? next.runningSince);
+    next = { ...next, elapsedMs: elapsed(next, closeAt), runningSince: null };
+    next = withEvent(next, 'Game Paused', {}, clock, closeAt);
+  }
+  next = { ...next, runningSince: clock.now, sitting: newSitting ? next.sitting + 1 : next.sitting };
+  return withEvent(next, 'Game Resumed', { sitting: next.sitting }, clock);
+}
+
+export const giveUp = (g: Game, clock: Clock): Game => (g.status === 'playing' ? finish(g, 'gaveUp', 'Game Given Up', clock) : g);
+export const abandon = (g: Game, clock: Clock): Game => (g.status === 'playing' ? finish(g, 'abandoned', 'Game Abandoned', clock) : g);
+
+const ENTRY_ACTIVITIES: Activity[] = ['Correct Entry', 'Wrong Entry: Rule Break', 'Wrong Entry: Not Proven'];
+
+/** Rebuilds the board from the puzzle plus the recorded events (proves the log is complete). */
+export function replayGrid(g: Game): Grid {
+  const grid = [...gridOf(g.puzzle)];
+  for (const e of g.events) {
+    const { cell, symbol } = e.attrs;
+    if (cell === undefined) continue;
+    if (ENTRY_ACTIVITIES.includes(e.activity) || e.activity === 'Undo') grid[cell] = symbol ?? 0;
+    else if (e.activity === 'Erase') grid[cell] = 0;
+  }
+  return grid;
+}
+
+export function isComplete(g: Game): boolean {
+  const sol = solutionOf(g);
+  return g.grid.every((v, i) => v === sol[i]);
+}
+
+export function visibleWrongCells(g: Game): number[] {
+  const sol = solutionOf(g);
+  const wrong = g.grid.flatMap((v, i) => (v !== 0 && v !== sol[i] ? [i] : []));
+  if (g.livesOn || g.settings.mistakeFeedback === 'all') return wrong;
+  if (g.settings.mistakeFeedback === 'none') return [];
+  return wrong.filter(c => findConflicts(g, c, g.grid[c]).length > 0);
+}
+
+/** remaining[d] = size − occurrences of d on the board. */
+export function remaining(g: Game): number[] {
+  const out = Array(g.size + 1).fill(g.size);
+  out[0] = 0;
+  for (const v of g.grid) if (v) out[v]--;
+  return out;
+}
