@@ -1,6 +1,7 @@
 /**
  * Writes the app icons as PNGs using only node:zlib (no image library).
- * A 16×16 pixel-art "9" in a box, glow green on the app background, scaled nearest-neighbour.
+ * The Observatory icon: a gold four-point star with a soft glow over a faint 3×3 grid on deep
+ * indigo, drawn at full resolution with 4×4 supersampling per pixel for smooth edges.
  * Run: npm run icons
  */
 import { deflateSync } from 'node:zlib';
@@ -8,25 +9,37 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const FG = [0x39, 0xff, 0x88], BG = [0x0b, 0x0b, 0x14];
-const ART = [
-  '................',
-  '.##############.',
-  '.#............#.',
-  '.#....####....#.',
-  '.#...##..##...#.',
-  '.#...##..##...#.',
-  '.#...##..##...#.',
-  '.#....#####...#.',
-  '.#.......##...#.',
-  '.#.......##...#.',
-  '.#...##..##...#.',
-  '.#....####....#.',
-  '.#............#.',
-  '.#............#.',
-  '.##############.',
-  '................',
-];
+type RGB = [number, number, number];
+const BG: RGB = [0x0b, 0x10, 0x26], GRID: RGB = [0x2a, 0x33, 0x66], STAR: RGB = [0xf5, 0xc7, 0x6b];
+
+// Four-point star: outer points up/right/down/left, inner radius ≈ 0.38 of the outer.
+const OUTER = 0.3, INNER = OUTER * 0.38;
+const STAR_POLY: [number, number][] = Array.from({ length: 8 }, (_, i) => {
+  const r = i % 2 === 0 ? OUTER : INNER, a = -Math.PI / 2 + (i * Math.PI) / 4;
+  return [0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a)];
+});
+
+function inPolygon(x: number, y: number, poly: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+const mixRGB = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t) as RGB;
+
+/** Colour of one sample point in unit coordinates. */
+function sample(u: number, v: number): RGB {
+  let c = BG;
+  const nearLine = (t: number) => [1 / 3, 2 / 3].some(g => Math.abs(t - g) < 0.01);
+  if ((nearLine(u) && v > 0.12 && v < 0.88) || (nearLine(v) && u > 0.12 && u < 0.88)) c = GRID;
+  const d = Math.hypot(u - 0.5, v - 0.5);
+  const glow = 0.35 * Math.max(0, 1 - d / 0.42) ** 2;
+  c = mixRGB(c, STAR, glow);
+  return inPolygon(u, v, STAR_POLY) ? STAR : c;
+}
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -46,13 +59,17 @@ function chunk(type: string, data: Uint8Array): number[] {
 }
 
 function png(size: number): Uint8Array {
-  const scale = size / 16;
+  const SS = 4;
   const raw = new Uint8Array(size * (size * 3 + 1));
   for (let y = 0; y < size; y++) {
     const row = y * (size * 3 + 1); // first byte: filter type 0
     for (let x = 0; x < size; x++) {
-      const on = ART[Math.floor(y / scale)][Math.floor(x / scale)] === '#';
-      raw.set(on ? FG : BG, row + 1 + x * 3);
+      const acc = [0, 0, 0];
+      for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+        const c = sample((x + (sx + 0.5) / SS) / size, (y + (sy + 0.5) / SS) / size);
+        acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2];
+      }
+      raw.set(acc.map(v => Math.round(v / (SS * SS))), row + 1 + x * 3);
     }
   }
   const ihdr = new Uint8Array([...u32(size), ...u32(size), 8, 2, 0, 0, 0]); // 8-bit RGB
