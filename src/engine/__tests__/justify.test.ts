@@ -15,3 +15,16 @@ test('nextStepChain gives the easiest placement', () => {
   const chain = nextStepChain(g, [...SINGLES])!;
   expect(chain.at(-1)!.technique).toBe('hiddenSingleBox');
 });
+
+test('a wrong user entry on the board cannot help "prove" a wrong digit', async () => {
+  const { parseGrid } = await import('../grid');
+  const arcade = (await import('../../content/arcade.json')).default;
+  const p = arcade.EASY.find(x => x.id === 'arc-E-001')!;
+  const solution = parseGrid(p.solution);
+  const board = parseGrid(p.puzzle);
+  expect(board[1]).toBe(0); expect(solution[1]).not.toBe(4); expect(solution[3]).not.toBe(8);
+  board[1] = 4; // wrong, but conflicts with nothing
+  expect(justify(board, 3, 8, [...SINGLES], solution)).toBeNull();
+  expect(nextStepChain(board, [...SINGLES], solution)!.at(-1)!.placement)
+    .toSatisfy((pl: { cell: number; digit: number }) => solution[pl.cell] === pl.digit);
+});

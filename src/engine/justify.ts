@@ -28,9 +28,17 @@ function chainTo(g: Grid, unlocked: TechniqueId[], target?: { cell: number; digi
   return null;
 }
 
-export function justify(g: Grid, cell: number, digit: number, unlocked: TechniqueId[]): Step[] | null {
+/**
+ * The board's true state: wrong entries removed, so a player's mistake can never feed a deduction.
+ * Callers that know the solution (every game screen) should pass it.
+ */
+const trueBoard = (g: Grid, solution?: Grid): Grid =>
+  solution ? g.map((v, i) => (v !== 0 && v !== solution[i] ? 0 : v)) : g;
+
+export function justify(g: Grid, cell: number, digit: number, unlocked: TechniqueId[], solution?: Grid): Step[] | null {
   if (g[cell] !== 0) return null;
-  return chainTo(g, unlocked, { cell, digit });
+  return chainTo(trueBoard(g, solution), unlocked, { cell, digit });
 }
 
-export const nextStepChain = (g: Grid, unlocked: TechniqueId[]): Step[] | null => chainTo(g, unlocked);
+export const nextStepChain = (g: Grid, unlocked: TechniqueId[], solution?: Grid): Step[] | null =>
+  chainTo(trueBoard(g, solution), unlocked);

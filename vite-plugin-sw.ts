@@ -1,12 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 /** Files in public/ are copied, not emitted, so list them explicitly. */
-const STATIC_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const PUBLIC_FILES = ['manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
-/** FNV-1a 32-bit, hex. Enough to make a cache name change when the file list changes. */
-function hash(s: string): string {
+type Content = string | Uint8Array;
+
+/**
+ * Cache version from file names AND contents (FNV-1a 32-bit, hex), so any change to any
+ * precached file — including fixed-name ones like index.html or icons — yields a new sw.js.
+ */
+export function cacheVersion(entries: [name: string, content: Content][]): string {
   let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  const mix = (b: number) => { h ^= b; h = Math.imul(h, 0x01000193); };
+  const enc = new TextEncoder();
+  for (const [name, content] of [...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    for (const b of enc.encode(name)) mix(b);
+    mix(0);
+    for (const b of typeof content === 'string' ? enc.encode(content) : content) mix(b);
+    mix(0);
+  }
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
@@ -16,7 +30,8 @@ const CACHE = ${JSON.stringify(`sudoku-mind-${version}`).replace(/"/g, "'")};
 const PRECACHE = ${JSON.stringify(files)};
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
+  // cache: 'reload' bypasses the HTTP cache, so fixed-name files (index.html) are fresh from the network.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {
@@ -53,13 +68,18 @@ self.addEventListener('message', e => {
 }
 
 export function swPlugin(): Plugin {
+  let publicDir = 'public';
   return {
     name: 'sudoku-mind-sw',
     apply: 'build',
     enforce: 'post',
+    configResolved(config) { publicDir = config.publicDir; },
     generateBundle(_opts, bundle) {
-      const files = [...new Set([...STATIC_FILES, ...Object.keys(bundle)])].sort();
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: renderServiceWorker(files, hash(files.join('\n'))) });
+      const entries: [string, Content][] = Object.values(bundle).map(o =>
+        [o.fileName, o.type === 'chunk' ? o.code : o.source]);
+      for (const f of PUBLIC_FILES) entries.push([f, readFileSync(join(publicDir, f))]);
+      const files = ['./', ...entries.map(([name]) => name)].sort();
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: renderServiceWorker(files, cacheVersion(entries)) });
     },
   };
 }
