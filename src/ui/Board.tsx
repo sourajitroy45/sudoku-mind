@@ -10,11 +10,13 @@ type Props = {
   highlightMatching: boolean;
   /** Symbol to glow when nothing is selected (symbol-first input). */
   armed: number | null;
+  /** A cell just filled correctly: twinkles briefly. */
+  twinkle: number | null;
   showSolution: boolean;
   onSelect: (cell: number) => void;
 };
 
-export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, showSolution, onSelect }: Props) {
+export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, twinkle, showSolution, onSelect }: Props) {
   const geo = geometry(game.size);
   const solution = showSolution ? parseGrid(game.solution) : null;
   const sel = game.selected;
@@ -35,6 +37,7 @@ export function Board({ game, wrong, flash, highlightPeers, highlightMatching, a
           i === sel ? 'sel' : peer ? 'peer' : '',
           highlightMatching && matchDigit !== 0 && shown === matchDigit ? 'match' : '',
           flash.includes(i) ? 'flash' : '',
+          twinkle === i ? 'twinkle' : '',
           (c + 1) % geo.boxCols === 0 && c !== game.size - 1 ? 'br' : '',
           (r + 1) % geo.boxRows === 0 && r !== game.size - 1 ? 'bb' : '',
         ].filter(Boolean).join(' ');

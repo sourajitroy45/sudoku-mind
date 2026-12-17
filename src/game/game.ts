@@ -230,6 +230,16 @@ export function resume(g: Game, clock: Clock, newSitting: boolean): Game {
   return withEvent(next, 'Game Resumed', { sitting: next.sitting }, clock);
 }
 
+/**
+ * How a stored game opens on screen. A game START just created (`fresh`) opens as-is.
+ * If the page is hidden (e.g. restored in the background), an open run left by a crash is
+ * closed but the timer doesn't start; the caller resumes with a new sitting once visible.
+ */
+export function openGame(g: Game, opts: { fresh: boolean; hidden: boolean }, clock: Clock): Game {
+  if (g.status !== 'playing' || opts.fresh) return g;
+  return opts.hidden ? closeOpenRun(g, clock) : resume(g, clock, true);
+}
+
 export const giveUp = (g: Game, clock: Clock): Game => (g.status === 'playing' ? finish(g, 'gaveUp', 'Game Given Up', clock) : g);
 /** Deleting from Saved Games: the game isn't on screen, so an open run closes at its last event. */
 export const abandon = (g: Game, clock: Clock): Game =>

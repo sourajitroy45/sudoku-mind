@@ -20,3 +20,13 @@ test('finished games drop the undo stack', () => {
   expect(g.undoStack.length).toBe(1);
   expect(giveUp(g, clock()).undoStack).toEqual([]);
 });
+
+test('opening a game while hidden settles it without starting the timer', async () => {
+  const { openGame } = await import('../game');
+  resetClock(0); const g = selectCell(start([0, 1]), 0, clock());          // running since 1000, last event 2000
+  const hidden = openGame(g, { fresh: false, hidden: true }, { now: 9_999_000, tzOffsetMin: 0 });
+  expect(hidden.runningSince).toBeNull(); expect(hidden.elapsedMs).toBe(1_000); expect(hidden.sitting).toBe(1);
+  const shown = openGame(g, { fresh: false, hidden: false }, { now: 9_999_000, tzOffsetMin: 0 });
+  expect(shown.runningSince).toBe(9_999_000); expect(shown.sitting).toBe(2);
+  expect(openGame(g, { fresh: true, hidden: false }, clock())).toBe(g);
+});
