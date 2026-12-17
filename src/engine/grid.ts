@@ -68,3 +68,12 @@ export function computeCandidates(g: Grid): number[] {
 }
 
 export const initState = (g: Grid): SolverState => ({ grid: [...g], cands: computeCandidates(g) });
+
+/** True if any two filled peers share a digit. */
+export function hasConflict(g: Grid): boolean {
+  for (let c = 0; c < 81; c++) {
+    if (g[c] === 0) continue;
+    for (const p of PEERS[c]) if (g[p] === g[c]) return true;
+  }
+  return false;
+}

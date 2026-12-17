@@ -1,4 +1,4 @@
-import { PEERS, initState } from './grid';
+import { PEERS, hasConflict, initState } from './grid';
 import { ALL_TECHNIQUES, TECHNIQUE_ORDER, findStep } from './techniques';
 import type { Band, Grid, SolverState, Step, TechniqueId } from './types';
 
@@ -17,14 +17,6 @@ export function applyStep(s: SolverState, step: Step): SolverState {
   return { grid, cands };
 }
 
-/** True if any two filled peers share a digit. */
-function hasConflict(g: Grid): boolean {
-  for (let c = 0; c < 81; c++) {
-    if (g[c] === 0) continue;
-    for (const p of PEERS[c]) if (g[p] === g[c]) return true;
-  }
-  return false;
-}
 
 const harder = (a: TechniqueId | null, b: TechniqueId): TechniqueId =>
   a === null || TECHNIQUE_ORDER.indexOf(b) > TECHNIQUE_ORDER.indexOf(a) ? b : a;
