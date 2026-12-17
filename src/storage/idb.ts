@@ -21,6 +21,8 @@ export function openIdbKV(name = 'sudoku-mind'): Promise<KV> {
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const db = open.result;
+      // A newer version of the app (in another tab) is upgrading the database: let it.
+      db.onversionchange = () => db.close();
       const store = (s: StoreName, mode: IDBTransactionMode) => db.transaction(s, mode).objectStore(s);
       resolve({
         get: <T>(s: StoreName, key: string) => done(store(s, 'readonly').get(key)) as Promise<T | undefined>,

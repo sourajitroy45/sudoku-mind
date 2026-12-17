@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { digitOf } from '../engine/geometry';
 import {
   START_LIVES, elapsed, enterSymbol, erase, giveUp, pause, remaining, resume, selectCell,
-  toggleNotesMode, undo, visibleWrongCells, withSettings, type Game,
+  syncSettings, toggleNotesMode, undo, visibleWrongCells, type Game,
 } from '../game/game';
 import { gameSettingsOf } from '../game/settings';
 import { getGame, saveGame } from '../storage/repo';
@@ -25,17 +25,21 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const [armed, setArmed] = useState<number | null>(null);
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [, setTick] = useState(0);
   const gameRef = useRef<Game | null>(null);
   const saves = useRef<Promise<void>>(Promise.resolve());
   const flashTimer = useRef<number | undefined>(undefined);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
 
   /** Every new game object is shown and saved, in order. */
   const commit = useCallback((next: Game | null) => {
     if (!next || next === gameRef.current) return;
     gameRef.current = next;
     setGame(next);
-    saves.current = saves.current.then(() => saveGame(kv, next)).catch(() => undefined);
+    // Saves run in order; a failure (after the store's own reopen-and-retry) shows NOT SAVED until one succeeds.
+    saves.current = saves.current.then(() => saveGame(kv, next)).then(() => setSaveFailed(false), () => setSaveFailed(true));
   }, [kv]);
 
   // Load; a stored playing game resumes as a new sitting (except one START just created).
@@ -46,7 +50,10 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
       if (!g) { go({ name: 'home' }); return; }
       gameRef.current = g;
       setGame(g);
-      if (g.status === 'playing' && !justStarted.delete(g.id)) commit(resume(g, nowClock(), true));
+      // Settings changed since this game was last open apply now (lives stay fixed per game).
+      let loaded = syncSettings(g, gameSettingsOf(settingsRef.current));
+      if (g.status === 'playing' && !justStarted.delete(g.id)) loaded = resume(loaded, nowClock(), true);
+      commit(loaded);
     });
     return () => {
       live = false;
@@ -70,11 +77,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   // Settings changed elsewhere reach the open game.
   useEffect(() => {
     const g = gameRef.current;
-    if (!g || g.status !== 'playing') return;
-    const s = gameSettingsOf(settings);
-    if (s.mistakeFeedback !== g.settings.mistakeFeedback || s.autoClearNotes !== g.settings.autoClearNotes || s.inputOrder !== g.settings.inputOrder) {
-      commit(withSettings(g, s));
-    }
+    if (g) commit(syncSettings(g, gameSettingsOf(settings)));
   }, [settings, commit]);
 
   // Timer redraw.
@@ -181,6 +184,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
         <button className="hud-back" onClick={back} aria-label="Back to title">◀</button>
         <span className="pixel glow hud-title">{modeLabel(game.size, game.level)}</span>
         <span className="hud-right">
+          {saveFailed && <span className="mono save-warn" role="status">NOT SAVED</span>}
           {hearts && <span className="hearts" aria-label={`${game.livesLeft} lives left`}>{hearts}</span>}
           {settings.showTimer && <span className="mono timer">{formatTime(elapsed(game, Date.now()))}</span>}
           {playing && <button className="hud-menu" onClick={() => setConfirmGiveUp(true)} aria-label="Give up">⋯</button>}

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { DEFAULT_SETTINGS, type Settings } from '../game/settings';
 import { openIdbKV } from '../storage/idb';
 import { memoryKV, type KV } from '../storage/kv';
+import { resilientKV } from '../storage/resilient';
 import { loadSettings, saveSettings } from '../storage/repo';
 
 type Store = { kv: KV; settings: Settings; setSettings(s: Settings): void; persistent: boolean };
@@ -14,6 +15,7 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
   useEffect(() => {
     let live = true;
     openIdbKV()
+      .then(kv => resilientKV(kv, () => openIdbKV()))
       .then(async kv => ({ kv, settings: await loadSettings(kv), persistent: true }))
       .catch(() => ({ kv: memoryKV(), settings: DEFAULT_SETTINGS, persistent: false }))
       .then(s => { if (live) setState(s); });

@@ -103,6 +103,12 @@ export const toggleNotesMode = (g: Game): Game => (g.status === 'playing' ? { ..
 
 export const withSettings = (g: Game, s: GameSettings): Game => ({ ...g, settings: s });
 
+/** The game with the current gameplay settings applied; the same object if nothing changed. */
+export function syncSettings(g: Game, s: GameSettings): Game {
+  const same = g.settings.mistakeFeedback === s.mistakeFeedback && g.settings.autoClearNotes === s.autoClearNotes && g.settings.inputOrder === s.inputOrder;
+  return same || g.status !== 'playing' ? g : withSettings(g, s);
+}
+
 export const findConflicts = (g: Game, cell: number, d: number): number[] =>
   geometry(g.size).peers[cell].filter(p => g.grid[p] === d);
 
@@ -192,7 +198,7 @@ export function undo(g: Game, clock: Clock): Game {
 
 /** Stops the timer, stamps the end and records the ending activity. */
 function finish(g: Game, status: Exclude<GameStatus, 'playing'>, activity: Activity, clock: Clock): Game {
-  const stopped: Game = { ...g, elapsedMs: elapsed(g, clock.now), runningSince: null, finishedAt: clock.now, status };
+  const stopped: Game = { ...g, elapsedMs: elapsed(g, clock.now), runningSince: null, finishedAt: clock.now, status, undoStack: [] };
   return withEvent(stopped, activity, {}, clock);
 }
 
@@ -206,21 +212,28 @@ export function pause(g: Game, clock: Clock): Game {
  * still running then, the app was killed without a pause: the open run is closed at the
  * last recorded event so closed time never counts.
  */
+/**
+ * A stored game whose timer is still running was left without a pause (the app was
+ * killed). Closes that run at the last recorded event, so closed time never counts.
+ */
+function closeOpenRun(g: Game, clock: Clock): Game {
+  if (g.runningSince === null) return g;
+  const closeAt = Math.max(g.runningSince, g.events[g.events.length - 1]?.at ?? g.runningSince);
+  return withEvent({ ...g, elapsedMs: elapsed(g, closeAt), runningSince: null }, 'Game Paused', {}, clock, closeAt);
+}
+
 export function resume(g: Game, clock: Clock, newSitting: boolean): Game {
   if (g.status !== 'playing') return g;
-  let next = g;
-  if (next.runningSince !== null) {
-    if (!newSitting) return g;
-    const closeAt = Math.max(next.runningSince, next.events[next.events.length - 1]?.at ?? next.runningSince);
-    next = { ...next, elapsedMs: elapsed(next, closeAt), runningSince: null };
-    next = withEvent(next, 'Game Paused', {}, clock, closeAt);
-  }
+  if (g.runningSince !== null && !newSitting) return g;
+  let next = closeOpenRun(g, clock);
   next = { ...next, runningSince: clock.now, sitting: newSitting ? next.sitting + 1 : next.sitting };
   return withEvent(next, 'Game Resumed', { sitting: next.sitting }, clock);
 }
 
 export const giveUp = (g: Game, clock: Clock): Game => (g.status === 'playing' ? finish(g, 'gaveUp', 'Game Given Up', clock) : g);
-export const abandon = (g: Game, clock: Clock): Game => (g.status === 'playing' ? finish(g, 'abandoned', 'Game Abandoned', clock) : g);
+/** Deleting from Saved Games: the game isn't on screen, so an open run closes at its last event. */
+export const abandon = (g: Game, clock: Clock): Game =>
+  (g.status === 'playing' ? finish(closeOpenRun(g, clock), 'abandoned', 'Game Abandoned', clock) : g);
 
 const ENTRY_ACTIVITIES: Activity[] = ['Correct Entry', 'Wrong Entry: Rule Break', 'Wrong Entry: Not Proven'];
 
