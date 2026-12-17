@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react';
 import type { Settings } from '../game/settings';
 import type { Go } from './route';
-import { SkyCanvas } from './SkyCanvas';
 import { useStore } from './store';
 
 type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
 function Row({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   return (
-    <div className="set-row">
+    <div className="glass set-row">
       <div className="set-text">
         <span className="set-label">{label}</span>
         {note && <span className="set-note">{note}</span>}
@@ -30,11 +29,11 @@ export function SettingsScreen({ go }: { go: Go }) {
   );
   function choice<K extends 'mistakeFeedback' | 'inputOrder'>(key: K, label: string, options: [Settings[K], string][]) {
     return (
-      <div className="set-row column">
+      <div className="glass set-row column">
         <span className="set-label">{label}</span>
         <div className="seg" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
           {options.map(([value, text]) => (
-            <button key={value} className={`seg-btn small ${settings[key] === value ? 'on' : ''}`} aria-pressed={settings[key] === value}
+            <button key={value} className={`glass seg-btn small ${settings[key] === value ? 'on' : ''}`} aria-pressed={settings[key] === value}
               onClick={() => setSettings({ ...settings, [key]: value })}>{text}</button>
           ))}
         </div>
@@ -44,7 +43,6 @@ export function SettingsScreen({ go }: { go: Go }) {
 
   return (
     <>
-    <SkyCanvas constellations={false} />
     <main className="screen picker settings">
       <header className="hud">
         <button className="hud-back" onClick={() => go({ name: 'home' })} aria-label="Back to The Sky">◀</button>
