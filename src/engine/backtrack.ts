@@ -1,12 +1,12 @@
-import { geometryOf } from './geometry';
+import { geometry, geometryOf } from './geometry';
 import { computeCandidates, digitsOf, hasConflict } from './grid';
 import { shuffle } from './rng';
-import type { Grid } from './types';
+import type { Grid, Size } from './types';
 
 
 /** Empty cell with the fewest candidates; -1 if full, -2 on a dead cell. */
 function pickCell(g: Grid, cands: number[]): number {
-  let best = -1, bestCount = 10;
+  let best = -1, bestCount = Infinity;
   for (let c = 0; c < g.length; c++) {
     if (g[c] !== 0) continue;
     const n = digitsOf(cands[c]).length;
@@ -55,8 +55,8 @@ export function solveGrid(g: Grid): Grid | null {
   return out;
 }
 
-export function fillRandom(rng: () => number): Grid {
-  const empty = Array(81).fill(0);
+export function fillRandom(rng: () => number, size: Size): Grid {
+  const empty = Array(geometry(size).cells).fill(0);
   let out: Grid | null = null;
   search(empty, computeCandidates(empty), s => { out = s; return true; }, ds => shuffle(ds, rng));
   return out!;

@@ -1,6 +1,6 @@
 import { hasConflict, initState } from './grid';
 import { ALL_TECHNIQUES, TECHNIQUE_ORDER, findStep } from './techniques';
-import type { Band, Grid, SolverState, Step, TechniqueId } from './types';
+import type { Grid, Level, SolverState, Step, TechniqueId } from './types';
 
 /** Immutable: returns a new state with the step applied. */
 export function applyStep(s: SolverState, step: Step): SolverState {
@@ -38,14 +38,17 @@ export function humanSolve(g: Grid, allowed: TechniqueId[]) {
   return { solved: false, steps, hardest, final: s.grid };
 }
 
-export function bandOf(t: TechniqueId): Band {
-  if (t === 'nakedSingle') return 'MEDIUM';
-  if (t === 'nakedPair' || t === 'pointingPair') return 'HARD';
-  return 'EASY';
-}
+const LEVEL_OF: Record<TechniqueId, Level> = {
+  fullHouse: 'EASY', hiddenSingleBox: 'EASY', hiddenSingleLine: 'EASY',
+  nakedSingle: 'MEDIUM',
+  nakedPair: 'HARD', pointingPair: 'HARD', boxLineReduction: 'HARD', hiddenPair: 'HARD',
+  nakedTriple: 'EXPERT', hiddenTriple: 'EXPERT', xWing: 'EXPERT',
+};
 
-export function gradePuzzle(g: Grid): { solved: boolean; hardest: TechniqueId | null; band: Band | null } {
+export const levelOf = (t: TechniqueId): Level => LEVEL_OF[t];
+
+export function gradePuzzle(g: Grid): { solved: boolean; hardest: TechniqueId | null; level: Level | null } {
   const r = humanSolve(g, ALL_TECHNIQUES);
-  if (!r.solved) return { solved: false, hardest: null, band: null };
-  return { solved: true, hardest: r.hardest, band: r.hardest ? bandOf(r.hardest) : null };
+  if (!r.solved) return { solved: false, hardest: null, level: null };
+  return { solved: true, hardest: r.hardest, level: r.hardest ? levelOf(r.hardest) : null };
 }

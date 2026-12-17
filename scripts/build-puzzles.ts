@@ -8,8 +8,9 @@ import { dirname, join } from 'node:path';
 import { mulberry32 } from '../src/engine/rng';
 import { generatePuzzle, type GenOptions } from '../src/engine/generator';
 import { gridToString } from '../src/engine/grid';
+import { levelOf } from '../src/engine/solver';
 import { ALL_TECHNIQUES } from '../src/engine/techniques';
-import type { Band, PuzzleRecord, TechniqueId } from '../src/engine/types';
+import type { Level as Band, PuzzleRecord, TechniqueId } from '../src/engine/types';
 
 const SEED = 20261216;
 const SINGLES: TechniqueId[] = ['fullHouse', 'hiddenSingleBox', 'hiddenSingleLine', 'nakedSingle'];
@@ -20,11 +21,11 @@ const rng = mulberry32(SEED);
 const seen = new Set<string>();
 
 /** Generate `n` distinct puzzles (without ids yet). */
-function make(label: string, n: number, opts: GenOptions): Omit<PuzzleRecord, 'id'>[] {
+function make(label: string, n: number, opts: Omit<GenOptions, 'size'>): Omit<PuzzleRecord, 'id'>[] {
   const out: Omit<PuzzleRecord, 'id'>[] = [];
   let failures = 0;
   while (out.length < n) {
-    const g = generatePuzzle(rng, opts);
+    const g = generatePuzzle(rng, { size: 9, ...opts });
     if (!g) {
       if (++failures > 20) throw new Error(`${label}: generator keeps failing`);
       continue;
@@ -32,7 +33,7 @@ function make(label: string, n: number, opts: GenOptions): Omit<PuzzleRecord, 'i
     const puzzle = gridToString(g.puzzle);
     if (seen.has(puzzle)) continue;
     seen.add(puzzle);
-    out.push({ puzzle, solution: gridToString(g.solution), hardest: g.hardest, clues: g.puzzle.filter(v => v !== 0).length });
+    out.push({ size: 9, level: levelOf(g.hardest), puzzle, solution: gridToString(g.solution), hardest: g.hardest, clues: g.puzzle.filter(v => v !== 0).length });
     if (out.length % 10 === 0 || n <= 6) console.log(`  ${label}: ${out.length}/${n}`);
   }
   return out;
@@ -49,7 +50,7 @@ const CHAPTERS: Record<string, ChapterSpec> = {
   ch7: { allowed: ALL_TECHNIQUES, target: HARD_TARGET, maxAttempts: 500 },
 };
 
-const ARCADE: Record<Band, GenOptions> = {
+const ARCADE: Record<'EASY' | 'MEDIUM' | 'HARD', Omit<GenOptions, 'size'>> = {
   EASY: { allowed: ['fullHouse', 'hiddenSingleBox', 'hiddenSingleLine'], target: ['hiddenSingleBox', 'hiddenSingleLine'] },
   MEDIUM: { allowed: SINGLES, target: ['nakedSingle'] },
   HARD: { allowed: ALL_TECHNIQUES, target: HARD_TARGET, maxAttempts: 500 },
@@ -66,8 +67,8 @@ for (const [ch, spec] of Object.entries(CHAPTERS)) {
   chapters[ch] = { training, boss: { id: `${ch}-boss`, ...ps[4] } };
 }
 
-const arcade = {} as Record<Band, PuzzleRecord[]>;
-for (const band of ['EASY', 'MEDIUM', 'HARD'] as Band[]) {
+const arcade = {} as Record<string, PuzzleRecord[]>;
+for (const band of ['EASY', 'MEDIUM', 'HARD'] as const) {
   console.log(band);
   arcade[band] = make(band, 100, ARCADE[band]).map((p, i) => ({ id: `arc-${band[0]}-${String(i + 1).padStart(3, '0')}`, ...p }));
 }

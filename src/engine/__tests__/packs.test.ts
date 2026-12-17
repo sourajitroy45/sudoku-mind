@@ -2,10 +2,10 @@ import arcade from '../../content/arcade.json';
 import chapters from '../../content/chapters.json';
 import { parseGrid, gridToString } from '../grid';
 import { countSolutions, solveGrid } from '../backtrack';
-import { gradePuzzle, bandOf } from '../solver';
+import { gradePuzzle, levelOf } from '../solver';
 import type { PuzzleRecord, TechniqueId } from '../types';
 
-const chs = chapters as Record<string, { training: PuzzleRecord[]; boss: PuzzleRecord }>;
+const chs = chapters as unknown as Record<string, { training: PuzzleRecord[]; boss: PuzzleRecord }>;
 const all = [...arcade.EASY, ...arcade.MEDIUM, ...arcade.HARD,
   ...Object.values(chs).flatMap(c => [...c.training, c.boss])] as PuzzleRecord[];
 
@@ -24,5 +24,5 @@ test('valid, unique, correctly graded', () => {
   }
 }, 120000);
 test('arcade band matches grade', () => {
-  (['EASY', 'MEDIUM', 'HARD'] as const).forEach(b => arcade[b].forEach(p => expect(bandOf(p.hardest as TechniqueId)).toBe(b)));
+  (['EASY', 'MEDIUM', 'HARD'] as const).forEach(b => arcade[b].forEach(p => expect(levelOf(p.hardest as TechniqueId)).toBe(b)));
 });

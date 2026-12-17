@@ -1,4 +1,4 @@
-import { humanSolve, gradePuzzle, bandOf, applyStep } from '../solver';
+import { humanSolve, gradePuzzle, levelOf, applyStep } from '../solver';
 import { ALL_TECHNIQUES } from '../techniques';
 import { initState } from '../grid';
 import { SOLVED, withHoles } from './fixtures';
@@ -12,9 +12,9 @@ test('contradictory grid terminates unsolved', () => {
   const g = Array(81).fill(0); g[0] = 1; g[1] = 1;
   expect(humanSolve(g, ALL_TECHNIQUES).solved).toBe(false);
 });
-test('empty grid terminates unsolved', () => expect(gradePuzzle(Array(81).fill(0))).toEqual({ solved: false, hardest: null, band: null }));
+test('empty grid terminates unsolved', () => expect(gradePuzzle(Array(81).fill(0))).toEqual({ solved: false, hardest: null, level: null }));
 test('bands', () => {
-  expect(bandOf('hiddenSingleLine')).toBe('EASY'); expect(bandOf('nakedSingle')).toBe('MEDIUM'); expect(bandOf('pointingPair')).toBe('HARD');
+  expect(levelOf('hiddenSingleLine')).toBe('EASY'); expect(levelOf('nakedSingle')).toBe('MEDIUM'); expect(levelOf('pointingPair')).toBe('HARD');
 });
 test('applyStep immutable, updates peers', () => {
   const s = initState(withHoles([0, 1, 73])); // 73 holds column 1's 1, so cell 1 keeps 1 as a candidate

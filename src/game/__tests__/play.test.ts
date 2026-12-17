@@ -1,7 +1,7 @@
 import { newGame, select, placeDigit, erase, undo, isComplete, findConflicts, conflictMessage } from '../play';
 import { gridToString } from '../../engine/grid';
 import { SOLVED, withHoles } from '../../engine/__tests__/fixtures';
-const rec = { id: 't', puzzle: gridToString(withHoles([0, 1])), solution: gridToString(SOLVED), hardest: 'fullHouse' as const, clues: 79 };
+const rec = { id: 't', size: 9 as const, level: 'EASY' as const, puzzle: gridToString(withHoles([0, 1])), solution: gridToString(SOLVED), hardest: 'fullHouse' as const, clues: 79 };
 
 test('given cells cannot be changed', () => {
   const g = select(newGame(rec), 5);

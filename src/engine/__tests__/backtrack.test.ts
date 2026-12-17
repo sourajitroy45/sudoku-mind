@@ -5,7 +5,7 @@ test('empty grid capped at limit', () => expect(countSolutions(Array(81).fill(0)
 test('invalid grid has none', () => { const g = Array(81).fill(0); g[0] = g[1] = 5; expect(countSolutions(g)).toBe(0); expect(solveGrid(g)).toBeNull(); });
 test('fillRandom gives a valid full grid', () => {
   let x = 7; const rng = () => ((x = (x * 16807) % 2147483647) / 2147483647);
-  const g = fillRandom(rng);
+  const g = fillRandom(rng, 9);
   expect(g.every(v => v >= 1 && v <= 9)).toBe(true);
   expect(countSolutions(g)).toBe(1);
 });
