@@ -262,11 +262,11 @@ export function visibleWrongCells(g: Game): number[] {
   return wrong.filter(c => findConflicts(g, c, g.grid[c]).length > 0);
 }
 
-/** remaining[d] = size − occurrences of d on the board. */
+/** remaining[d] = size − occurrences of d on the board, never below 0 (wrong entries can overfill). */
 export function remaining(g: Game): number[] {
   const out = Array(g.size + 1).fill(g.size);
   out[0] = 0;
-  for (const v of g.grid) if (v) out[v]--;
+  for (const v of g.grid) if (v) out[v] = Math.max(0, out[v] - 1);
   return out;
 }
 

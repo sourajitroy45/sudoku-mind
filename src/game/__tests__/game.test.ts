@@ -56,3 +56,9 @@ test('conflict message wording (ported from v0.1), with letters on 12×12', asyn
   expect(conflictMessage(6, 0, 7, 2)).toBe('Box 1 already has a 2');
   expect(conflictMessage(12, 0, 5, 11)).toBe('Row 1 already has a B');
 });
+
+test('remaining never goes below zero', () => {
+  let g = selectCell(start([...Array(18).keys()]), 0, clock());
+  for (const cell of [0, 1, 2]) g = enterSymbol(selectCell(g, cell, clock()), 9, clock()).game;   // overfill 9s
+  expect(Math.min(...remaining(g))).toBe(0);
+});

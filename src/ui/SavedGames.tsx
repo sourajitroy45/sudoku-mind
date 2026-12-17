@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { abandon, progress, timeSoFar, type Game } from '../game/game';
 import { listSaved, saveGame } from '../storage/repo';
-import { formatTime, modeLabel } from './format';
+import { modeLabel } from './copy';
+import { formatTime } from './format';
 import type { Go } from './route';
 import { nowClock } from './startGame';
 import { useStore } from './store';

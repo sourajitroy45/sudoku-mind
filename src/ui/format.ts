@@ -6,6 +6,3 @@ export function formatTime(ms: number): string {
   const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
-
-export const LEVEL_LABEL = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard', EXPERT: 'Expert' } as const;
-export const modeLabel = (size: number, level: keyof typeof LEVEL_LABEL) => `${size}×${size} · ${level}`;

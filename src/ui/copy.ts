@@ -1,0 +1,37 @@
+import type { Level, Size } from '../engine/types';
+import type { GameStatus } from '../game/game';
+
+/** Story names for the board sizes. */
+export const SIZE_NAME: Record<Size, string> = { 6: 'Moon', 9: 'Planet', 12: 'Galaxy' };
+
+export const LEVEL_LABEL: Record<Level, string> = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard', EXPERT: 'Expert' };
+
+/** e.g. "Planet · 9×9 · Hard" */
+export const modeLabel = (size: Size, level: Level): string => `${SIZE_NAME[size]} · ${size}×${size} · ${LEVEL_LABEL[level]}`;
+
+/** What the level asks of you. 6×6 Expert is mostly Hard techniques with fewer clues (see the 6×6 rule). */
+export function levelHint(size: Size, level: Level): string {
+  switch (level) {
+    case 'EASY': return 'Hidden singles: scan for where a number must go';
+    case 'MEDIUM': return 'Naked singles: a cell with only one number left';
+    case 'HARD': return 'Pairs and box/line reductions';
+    case 'EXPERT': return size === 6 ? 'Pairs with fewer clues, or X-Wing' : 'Triples and X-Wing';
+  }
+}
+
+const ENDINGS: Record<Exclude<GameStatus, 'playing'>, { line: string; tone: 'star' | 'danger' | 'dim' }> = {
+  won: { line: 'A star is relit.', tone: 'star' },
+  lost: { line: 'The light fades. Try another chart.', tone: 'danger' },
+  gaveUp: { line: 'Orrin shows you the chart.', tone: 'dim' },
+  abandoned: { line: 'This chart was set aside.', tone: 'dim' },
+};
+
+export const ending = (status: Exclude<GameStatus, 'playing'>) => ENDINGS[status];
+
+/** Orrin's prologue, one card each. */
+export const PROLOGUE: string[] = [
+  'Long ago, the night sky was a grid. Every star held a number, and every number had its place.',
+  'Then came the Scramble. The numbers fell, the stars went dark, and the old charts stopped making sense.',
+  "I'm Orrin, the last Keeper of this Observatory. I can't relight the sky alone. Each chart you set right puts one star back.",
+  'Logic is our only instrument. No guessing: every number must be proven. Shall we begin, apprentice?',
+];

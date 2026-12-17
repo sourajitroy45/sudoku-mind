@@ -7,7 +7,8 @@ import {
 import { gameSettingsOf } from '../game/settings';
 import { getGame, saveGame } from '../storage/repo';
 import { Board } from './Board';
-import { formatTime, modeLabel } from './format';
+import { modeLabel } from './copy';
+import { formatTime } from './format';
 import { NumberPad } from './NumberPad';
 import type { Go } from './route';
 import { justStarted, nowClock, startGame } from './startGame';

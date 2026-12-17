@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Level, Size } from '../engine/types';
 import { LEVELS, PLAY_SIZES } from '../game/modes';
-import { LEVEL_LABEL } from './format';
+import { LEVEL_LABEL } from './copy';
 import type { Go } from './route';
 import { startGame } from './startGame';
 import { useStore } from './store';
