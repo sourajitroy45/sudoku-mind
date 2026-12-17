@@ -16,6 +16,11 @@ light breather during play and a section of its own.
 v0.1 is live at `https://sourajitroy45.github.io/sudoku-mind/`. It has a title
 screen, a 9×9 Arcade Easy board and offline install. Nothing is saved yet.
 
+The owner also wants to study their own play with **process mining**. Every
+game can be exported as an XES event log and imported into SAP Signavio Process
+Intelligence. There the owner analyses the flow of each game, rework, wrong
+answers, life revivals and their in-game behaviour across many games.
+
 **Success:**
 - The owner plays most days, mainly on 6×6 and 9×9.
 - They work through the lessons up to the Expert techniques and can explain why
@@ -30,7 +35,8 @@ screen, a 9×9 Arcade Easy board and offline install. Nothing is saved yet.
 | Access | Harder levels locked behind lessons ("cartridges") | **Play is open from day one.** Learn recommends; nothing is locked. |
 | Board sizes | 9×9 only, plus hand-made 4×4 minis | **6×6, 9×9 and 12×12** |
 | Difficulty | 3 bands (Easy, Medium, Hard) | **4 levels: Easy, Medium, Hard, Expert**, with 5 new techniques |
-| Winning and losing | No losing; mistakes are only flagged | **Win/loss model** with an optional mistake limit |
+| Winning and losing | No losing; mistakes are only flagged | **Win/loss model** with optional **lives** (3) and one **trivia revival** per game |
+| Event logs | None | **XES export** of finished games for process mining in Signavio |
 | Saves | One attempt record per puzzle | **Any number of unfinished games**, resumable |
 | Trivia timing | A bonus round after every cleared puzzle | **Mid-game breather** after a streak of correct moves, capped. No after-puzzle round. |
 | Trivia categories | Tech, Business, History, The Office (US), Cricket | **Tech, Business, Stand-up Comedy, The Office (US), Cricket, Geography** |
@@ -54,6 +60,8 @@ screen, a 9×9 Arcade Easy board and offline install. Nothing is saved yet.
 - Trivia breathers during play and a trivia section with a Vault.
 - Brain drills and a daily puzzle with a daily streak (carried over).
 - Wide customization through settings.
+- Downloadable XES event logs of finished games, rich enough for process
+  mining and in-game behaviour analysis in Signavio.
 
 ## Non-goals
 
@@ -79,10 +87,13 @@ Carried over from the original design:
 New:
 - Trivia that breaks concentration: a breather that pops up too often, or that
   affects the puzzle or the streak.
-- Punishing learners: the mistake limit is off by default.
+- Punishing learners: lives are off by default.
 - A 12×12 board that can't be played comfortably on a phone.
 - Losing the owner's data: every unfinished game, stat and collected card must
   survive app restarts and updates, and be backed up on request.
+- An event log Signavio can't import, or one that silently drops events or
+  blanks a game's details on re-upload.
+- Event logs that leave the phone except through the owner's own share action.
 
 ## Constraints
 
@@ -112,6 +123,12 @@ Carried over unchanged from the original design:
   lessons couldn't use 6×6 until the end.
 - One big release — rejected. Shipping each release to the phone lets the owner
   steer as it goes.
+
+For the event logs there was one sensible way: the phone writes the XES file
+itself from the saved event history and hands it to the share sheet. CSV was
+rejected because Signavio needs separate event and case-attribute files, so
+every export would be two uploads. Sending logs to a server was rejected
+because the owner's data never leaves the phone.
 
 ## The experience
 
@@ -183,24 +200,37 @@ A puzzle's level is set by the hardest technique the human-style solver needs
 - Finishing shows the "CLEARED!" screen with time, mistakes, hints used, XP
   (from 0.3), and Next Puzzle / Home.
 
-### Winning, losing and the mistake limit
+### Winning, losing, lives and revival
 
 - **Win:** the board is full and every entry is correct.
 - **Loss:** tapping Give Up, deleting an unfinished game from Saved Games, or
-  reaching the mistake limit.
+  running out of lives without a successful revival.
 - **Starting a new game is never a loss.** The old one stays saved.
-- **Mistake limit:** a setting, off (default) or 3.
-  - A mistake is any wrong entry, whether it breaks a rule or not.
+- **Lives (the mistake limit):** a setting, off (default) or on.
+  - When on, a game starts with **3 lives** (shown as hearts). Each wrong entry
+    costs one, whether it breaks a rule or not.
   - The setting is fixed for a game when the game starts. Each game records
-    whether the limit was on.
-  - Mistakes stay counted after undo.
-  - *(Builder's call, for the owner to check.)* While the limit is on, a
-    "Mistakes n/3" counter is always shown and every wrong entry is marked,
-    whatever the mistake-feedback setting. The settings screen says so. This
-    prevents a loss the player had no way to see coming.
-  - Reaching the limit ends the game as a loss and shows the solution.
+    whether lives were on.
+  - A lost life stays lost after undo.
+  - *(Builder's call, for the owner to check.)* While lives are on, the hearts
+    are always shown and every wrong entry is marked, whatever the
+    mistake-feedback setting. The settings screen says so. This prevents a loss
+    the player had no way to see coming.
+- **Revival (from 0.5, when trivia ships):** when the last life is lost, a
+  revival screen appears instead of the loss.
+  - The player picks one of the six trivia categories and answers one question
+    with 3 choices.
+  - Correct: 1 life is restored and play continues. Wrong or skipped: the game
+    ends as a loss and shows the solution.
+  - **One revival per game** (owner-approved proposal). Running out of lives a
+    second time ends the game.
+  - The revival question is always one the player hasn't seen (never a memory
+    check) and doesn't count toward the breather caps.
+  - Before 0.5, running out of lives ends the game as a loss.
 - **Clean win:** a win with no hints used. Mistakes don't stop a win from being
   clean.
+- **Revived win:** a win after a revival. It counts as a win and is marked as
+  revived in stats and history.
 
 ### Which games count where
 
@@ -209,7 +239,8 @@ A puzzle's level is set by the hardest technique the human-style solver needs
 | | Play | Daily | Lesson puzzles |
 |---|---|---|---|
 | Source | The mode's pack | A daily pool reserved in each 9×9 pack, never used in Play | Their own lesson packs |
-| Can be lost | Yes | Yes | No: finish or restart only, no mistake limit |
+| Can be lost | Yes | Yes | No: finish or restart only, no lives |
+| Event log export | Yes | Yes | Yes, once the puzzle is finished |
 | Continue and Saved Games | Yes | Yes (tagged Daily) | No; resumed from the lesson in Learn |
 | Game history and per-mode stats | Yes | Yes (tagged Daily) | No |
 | Technique mastery stats | Yes | Yes | Yes |
@@ -220,7 +251,8 @@ still feeds the learning stats.
 ### Saves
 
 - Every unfinished game saves after every move: board, notes, timer, mistakes,
-  hints, move log, the mistake-limit flag and breathers already shown.
+  hints, the full event history (see Event logs), whether lives are on, lives
+  left, whether the revival was used, and breathers already shown.
 - **Continue** on Home resumes the most recent game.
 - **Saved Games** lists every unfinished game: size, level, time so far and how
   full the board is, newest first. Resume, or delete (a loss, after a confirm
@@ -289,6 +321,9 @@ there.
 - Within a category, no question repeats until the category is used up, then it
   reshuffles.
 
+**Revival questions** come from the same pool; see "Winning, losing, lives and
+revival".
+
 **Content.**
 - Six categories: **Tech, Business, Stand-up Comedy, The Office (US), Cricket,
   Geography.** About 40 questions each, roughly 240 in total, in a bundled
@@ -334,12 +369,82 @@ are open from the start, in keeping with open Play.
 One 9×9 puzzle at the recommended level, plus one drill. The daily puzzle is
 picked deterministically from the date. Finishing both extends the daily streak.
 
+### Event logs (XES for Signavio)
+
+**Purpose:** let the owner run process mining and in-game behaviour analysis on
+their own games in SAP Signavio Process Intelligence: game flow, rework, wrong
+answers, revivals, hint use, think time.
+
+**The section.** An **Event Logs** area (reached from Stats) lists every
+finished game, newest first, with date, mode, result and time.
+- Download one game, or a **filtered set as one file**: by date range, size,
+  level, mode (Play, Daily, Lesson) and result.
+- Only **finished** games can be exported (won, lost, given up or abandoned;
+  lesson puzzles once completed). Exporting an unfinished game and later the
+  finished one would give Signavio the early moves twice under the same case.
+- **Getting the file out:** on the phone, the file goes to the share sheet (Save
+  to Files, AirDrop and so on) via the Web Share API. Where file sharing isn't
+  available (desktop), it downloads. Nothing is ever sent anywhere
+  automatically.
+- File name: `sudoku-mind_<date>_<n>-games.xes`.
+
+**Format.** XES (IEEE 1849) XML, using the standard Concept, Time and Lifecycle
+extensions, with global attribute declarations for every attribute used.
+- **Case:** one game. The trace's `concept:name` is a permanent unique game ID
+  created when the game starts (for example `sm-20261217-143205-k3f9`).
+- **Every file carries every game's full case attributes**, so a re-upload never
+  blanks them in Signavio (a known Signavio behaviour). Exporting the same game
+  twice gives identical content, so re-uploading it is harmless.
+- **Event:** `concept:name` is the activity, `time:timestamp` is the moment to
+  the millisecond with the device's time-zone offset, and `lifecycle:transition`
+  is `complete`.
+
+**Activities.**
+
+| Group | Activities |
+|---|---|
+| Game | Game Started, Game Paused, Game Resumed, Game Won, Game Lost, Game Given Up, Game Abandoned |
+| Looking | Cell Selected |
+| Entries | Correct Entry, Wrong Entry: Rule Break, Wrong Entry: Not Proven, Erase, Undo |
+| Notes | Note Added, Note Removed, Notes Auto-filled |
+| Hints | Hint: Nudge, Hint: Power, Hint: Reveal |
+| Lives | Life Lost, Out of Lives, Revival Question Shown, Life Restored, Revival Failed |
+| Trivia | Breather Shown, Breather Answered Correctly, Breather Answered Wrongly, Breather Skipped |
+
+- Game Paused / Resumed cover leaving the game, the app going to the
+  background, and coming back to a saved game later.
+- **Rework:** any entry into a cell that already held a symbol, or that the
+  player erased or undid earlier, is flagged `rework = true` and carries the
+  previous value. The activity name stays the same, so the map stays readable
+  and rework can be filtered or highlighted in Signavio.
+
+**Event attributes** (where they apply):
+- position: `cell` (e.g. `r4c7`), `row`, `column`, `box`
+- `symbol`, `previousValue`, `rework`
+- reasoning: `technique` (the technique that justifies an entry, if any),
+  `deduction` (`clean`, `lucky` or `n/a`), `nextTechnique` (the engine's next
+  easiest step at the moment of a mistake)
+- state: `streak`, `mistakesSoFar`, `livesLeft`, `emptyCellsLeft`,
+  `notesMode`, `elapsedGameSeconds`, `secondsSincePreviousEvent`, `sitting`
+  (1 for the first sitting, 2 after the first resume, and so on)
+- hints and trivia: `hintTier`, `triviaCategory`, `questionId`
+
+**Case attributes:** `size`, `level`, `mode`, `puzzleId`, `clues`, `result`,
+`startedAt`, `finishedAt`, `totalGameSeconds`, `mistakes`, `hintsUsed`,
+`cleanWin`, `revived`, `livesOn`, `sittings`, `appVersion`, and the gameplay
+settings in force (`mistakeFeedback`, `autoClearNotes`, `inputOrder`).
+
+**Where the data comes from.** Every event is recorded in the game's saved
+event history from 0.2 onwards. Fields the engine derives (`technique`,
+`deduction`, `nextTechnique`) can be computed at export time by replaying the
+history against the puzzle, so games played before 0.3 export with full detail.
+
 ### Settings
 
 All free to change at any time.
 - **Gameplay:**
   - show or hide the timer
-  - mistake limit (off / 3)
+  - lives (off / 3)
   - highlight matching symbols, and highlight the selected row, column and box
   - mistake feedback: every wrong entry, only rule breaks, or none
   - clear notes automatically when a symbol is placed
@@ -363,8 +468,8 @@ Settings that arrive with a later release appear in that release.
 ### Stats
 
 - **Per mode (size + level):** played, won, win %, current and best win streak,
-  best and average time (wins only), clean wins. Split into games with and
-  without the mistake limit.
+  best and average time (wins only), clean wins, revived wins. Split into games
+  with and without lives.
 - **Game history:** every finished game (win or loss), newest first: date,
   mode, result, time, hints, mistakes. Tap one to see the final board.
 - **Learning** (from the original design's analytics): mastery per technique
@@ -383,10 +488,10 @@ gets its own implementation plan, written after the previous one ships.
 
 | Version | What it adds | Done when |
 |---|---|---|
-| 0.2 | Size-generic engine; 5 new techniques; 4 levels; packs for 6×6 and 9×9 at every level; Play picker; notes; timer; saves, Continue and Saved Games; Give Up; mistake limit; the settings that apply (timer, mistake limit, highlights, mistake feedback, auto-clear notes, symbols left, input order); storage; finished games recorded (so 0.3's stats start with history); each save stores its own puzzle and solution, so updates to packs can't break it | The owner can start, leave, resume and finish 6×6 and 9×9 games at all 4 levels, and an unfinished game survives closing the app and an update |
-| 0.3 | Three-tier hints; XP, ranks, combo meter; stats (per mode, history, learning); remaining gameplay settings (hints on/off, auto-fill notes), larger text, keep screen awake; backup, restore and the two reset options | A finished game appears in history and per-mode stats; a backup file restores everything on a cleared browser |
+| 0.2 | Size-generic engine; 5 new techniques; 4 levels; packs for 6×6 and 9×9 at every level; Play picker; notes; timer; saves, Continue and Saved Games; Give Up; lives (without revival); the settings that apply (timer, lives, highlights, mistake feedback, auto-clear notes, symbols left, input order); storage; finished games recorded (so 0.3's stats start with history); each save stores its own puzzle and solution, so updates to packs can't break it; every in-game event the Event Logs section needs is recorded from 0.2 | The owner can start, leave, resume and finish 6×6 and 9×9 games at all 4 levels, and an unfinished game survives closing the app and an update |
+| 0.3 | Three-tier hints; XP, ranks, combo meter; stats (per mode, history, learning); remaining gameplay settings (hints on/off, auto-fill notes), larger text, keep screen awake; backup, restore and the two reset options; **Event Logs section with XES export** | A finished game appears in history and per-mode stats; a backup file restores everything on a cleared browser; an exported XES file (one game and a filtered set) imports into Signavio with all activities and attributes |
 | 0.4 | Learn: 12 lessons with briefings, practice and tests | All 12 lessons can be completed on the phone |
-| 0.5 | Trivia breathers, trivia section and Vault, about 240 checked questions | Breathers follow the trigger and caps; every question has been fact-checked |
+| 0.5 | Trivia breathers, trivia section and Vault, about 240 checked questions; **revival** when out of lives; trivia and revival activities in the event log | Breathers follow the trigger and caps; a revival restores one life once per game; every question has been fact-checked |
 | 0.6 | Brain drills, daily puzzle and daily streak, unlockable skins and sound packs, sound | Daily streak extends on completing both; unlocks fire at their milestones |
 | 0.7 | 12×12 packs at all 4 levels, zoom, 12-symbol pad | A 12×12 game can be played comfortably on the phone, using zoom |
 
@@ -419,6 +524,11 @@ gets its own implementation plan, written after the previous one ships.
     all data after a confirm step.
 - **Offline and updates:** the v0.1 service worker stays (content-hashed cache
   name, fresh precache, update toast). Pack files join the precache list.
+- **Event history and XES export:** each game stores an append-only list of
+  events (activity, timestamp, attributes) in IndexedDB. The XES writer is pure
+  TypeScript in `src/game/` (hand-written XML with correct escaping and typed
+  attributes), with no new package. Sharing uses the Web Share API with a file,
+  falling back to a download link.
 - **UI:** React, hash-based routes for each area, CSS custom properties per
   skin. Fonts and the retro look as in v0.1.
 
@@ -427,11 +537,17 @@ gets its own implementation plan, written after the previous one ships.
 - Engine: test-first unit tests for every technique on every size, the solver,
   uniqueness, grading, and pack validity per mode (unique solution, correct
   grade, ids unique, minimum counts).
-- Game logic: tests for win, loss, Give Up, the mistake limit, saves and resume,
+- Game logic: tests for win, loss, Give Up, lives and revival, saves and resume,
   the breather trigger and caps, and stats calculations.
 - Storage: tests for upgrades and backup round-trips (as far as the test
   environment allows), plus a manual check in the browser.
 - Trivia: a schema test, and a fact check of every item before it's committed.
+- Event logs: tests that the XES output is well-formed XML, escapes text
+  correctly, declares every attribute, includes full case attributes in every
+  file, is identical when the same game is exported twice, and that replaying a
+  history reproduces the stored game. The owner then uploads a small file (one
+  game) and a larger one (many games) to Signavio and checks activities,
+  rework, case attributes and a re-upload.
 - UI: `npm run build` passes; browser checks at 360×640 and 390×844; the
   owner's phone check for each release.
 - CI: the deploy workflow runs `npm test` before building (deferred from v0.1).
@@ -454,3 +570,5 @@ gets its own implementation plan, written after the previous one ships.
 - Storage schema details and the backup file format.
 - The zoom interaction details for 12×12.
 - The order of work inside each release.
+- Game ID format, XES global-attribute declarations and attribute types,
+  within the Event logs rules.
