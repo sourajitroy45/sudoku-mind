@@ -1,13 +1,39 @@
-type Props = { onDigit: (d: number) => void; onErase: () => void; onUndo: () => void };
+import { symbolOf } from '../engine/geometry';
 
-export function NumberPad({ onDigit, onErase, onUndo }: Props) {
-  const key = (d: number) => <button key={d} className="pad-key" onClick={() => onDigit(d)}>{d}</button>;
+type Props = {
+  size: number;
+  remaining: number[] | null;
+  notesOn: boolean;
+  armed: number | null;
+  onSymbol: (d: number) => void;
+  onNotes: () => void;
+  onErase: () => void;
+  onUndo: () => void;
+};
+
+/** Symbol rows of at most 6 keys (9×9 splits 5 + 4), then NOTES / ERASE / UNDO. */
+export function NumberPad({ size, remaining, notesOn, armed, onSymbol, onNotes, onErase, onUndo }: Props) {
+  const perRow = size === 9 ? 5 : Math.min(size, 6);
+  const symbols = Array.from({ length: size }, (_, i) => i + 1);
   return (
     <div className="pad">
-      {[1, 2, 3, 4, 5].map(key)}
-      <button className="pad-key tool" onClick={onErase}>ERASE</button>
-      {[6, 7, 8, 9].map(key)}
-      <button className="pad-key tool wide" onClick={onUndo}>UNDO</button>
+      <div className="pad-symbols" style={{ gridTemplateColumns: `repeat(${perRow}, 1fr)` }}>
+        {symbols.map(d => {
+          const left = remaining?.[d];
+          return (
+            <button key={d} className={`pad-key ${armed === d ? 'armed' : ''} ${left === 0 ? 'done' : ''}`} onClick={() => onSymbol(d)}
+              aria-label={`${symbolOf(d)}${left !== undefined ? `, ${left} left` : ''}`}>
+              {symbolOf(d)}
+              {left !== undefined && <span className="left">{left}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="pad-tools">
+        <button className={`pad-key tool ${notesOn ? 'on' : ''}`} onClick={onNotes} aria-pressed={notesOn}>NOTES</button>
+        <button className="pad-key tool" onClick={onErase}>ERASE</button>
+        <button className="pad-key tool" onClick={onUndo}>UNDO</button>
+      </div>
     </div>
   );
 }

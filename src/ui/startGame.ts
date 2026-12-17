@@ -7,6 +7,9 @@ import { gameSettingsOf, type Settings } from '../game/settings';
 import type { KV } from '../storage/kv';
 import { markPlayed, playedIds, resetPlayed, saveGame } from '../storage/repo';
 
+/** Ids of games created this session, so the game screen doesn't count their first open as a new sitting. */
+export const justStarted = new Set<string>();
+
 export const nowClock = (): Clock => ({ now: Date.now(), tzOffsetMin: -new Date().getTimezoneOffset() });
 
 /** Picks an unplayed puzzle for the mode, records it as played, creates and saves the game. */
@@ -19,5 +22,6 @@ export async function startGame(kv: KV, settings: Settings, size: Size, level: L
   const clock = nowClock();
   const game = newGame(record, { id: newGameId(clock, Math.random), livesOn: settings.livesOn, settings: gameSettingsOf(settings) }, clock);
   await saveGame(kv, game);
+  justStarted.add(game.id);
   return game;
 }

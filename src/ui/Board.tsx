@@ -1,31 +1,54 @@
-import { geometry } from '../engine/geometry';
-import type { Game } from '../game/play';
+import { geometry, symbolOf } from '../engine/geometry';
+import { parseGrid } from '../engine/grid';
+import { isGiven, type Game } from '../game/game';
 
-type Props = { game: Game; flash: number[]; onSelect: (cell: number) => void };
+type Props = {
+  game: Game;
+  wrong: number[];
+  flash: number[];
+  highlightPeers: boolean;
+  highlightMatching: boolean;
+  /** Symbol to glow when nothing is selected (symbol-first input). */
+  armed: number | null;
+  showSolution: boolean;
+  onSelect: (cell: number) => void;
+};
 
-const { boxOf, colOf, rowOf } = geometry(9);
-
-export function Board({ game, flash, onSelect }: Props) {
+export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, showSolution, onSelect }: Props) {
+  const geo = geometry(game.size);
+  const solution = showSolution ? parseGrid(game.solution) : null;
   const sel = game.selected;
-  const selDigit = sel !== null ? game.grid[sel] : 0;
+  const matchDigit = sel !== null && game.grid[sel] ? game.grid[sel] : armed ?? 0;
+  const wrongSet = new Set(wrong);
+
   return (
-    <div className="board" role="grid" aria-label="Sudoku board">
+    <div className={`board size-${game.size}`} role="grid" aria-label="Sudoku board" style={{ ['--n' as string]: game.size }}>
       {game.grid.map((v, i) => {
-        const peer = sel !== null && i !== sel &&
-          (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel) || boxOf(i) === boxOf(sel));
+        const r = geo.rowOf(i), c = geo.colOf(i);
+        const peer = highlightPeers && sel !== null && i !== sel &&
+          (r === geo.rowOf(sel) || c === geo.colOf(sel) || geo.boxOf(i) === geo.boxOf(sel));
+        const revealed = solution && (v === 0 || wrongSet.has(i)) ? solution[i] : 0;
+        const shown = revealed || v;
         const cls = [
           'cell',
-          game.givens[i] ? 'given' : game.wrong[i] ? 'wrong' : v ? 'entry' : '',
+          isGiven(game, i) ? 'given' : revealed ? 'revealed' : wrongSet.has(i) ? 'wrong' : v ? 'entry' : '',
           i === sel ? 'sel' : peer ? 'peer' : '',
-          selDigit !== 0 && v === selDigit ? 'match' : '',
+          highlightMatching && matchDigit !== 0 && shown === matchDigit ? 'match' : '',
           flash.includes(i) ? 'flash' : '',
-          colOf(i) % 3 === 2 && colOf(i) !== 8 ? 'br' : '',
-          rowOf(i) % 3 === 2 && rowOf(i) !== 8 ? 'bb' : '',
+          (c + 1) % geo.boxCols === 0 && c !== game.size - 1 ? 'br' : '',
+          (r + 1) % geo.boxRows === 0 && r !== game.size - 1 ? 'bb' : '',
         ].filter(Boolean).join(' ');
+        const notes = !shown && game.notes[i];
         return (
           <button key={i} className={cls} role="gridcell" onClick={() => onSelect(i)}
-            aria-label={`Row ${rowOf(i) + 1} column ${colOf(i) + 1}${v ? `, ${v}` : ', empty'}`}>
-            {v || ''}
+            aria-label={`Row ${r + 1} column ${c + 1}${shown ? `, ${symbolOf(shown)}` : ', empty'}`}>
+            {shown ? symbolOf(shown) : notes ? (
+              <span className="notes" style={{ gridTemplateColumns: `repeat(${geo.boxCols}, 1fr)` }} aria-hidden="true">
+                {Array.from({ length: game.size }, (_, k) => (
+                  <span key={k}>{notes & (1 << (k + 1)) ? symbolOf(k + 1) : ''}</span>
+                ))}
+              </span>
+            ) : ''}
           </button>
         );
       })}

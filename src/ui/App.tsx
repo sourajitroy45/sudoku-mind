@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { registerSW } from '../sw-register';
 import { useRoute, type Go, type Route } from './route';
+import { GameScreen } from './GameScreen';
 import { Home } from './Hub';
 import { PlayPicker } from './PlayPicker';
 import { StoreProvider } from './store';
@@ -19,7 +20,7 @@ function Placeholder({ go, label }: { go: Go; label: string }) {
 function Screen({ route, go }: { route: Route; go: Go }) {
   switch (route.name) {
     case 'play': return <PlayPicker go={go} />;
-    case 'game': return <Placeholder go={go} label={`GAME ${route.id}`} />;
+    case 'game': return <GameScreen key={route.id} id={route.id} go={go} />;
     case 'saved': return <Placeholder go={go} label="SAVED GAMES" />;
     case 'settings': return <Placeholder go={go} label="SETTINGS" />;
     default: return <Home go={go} />;

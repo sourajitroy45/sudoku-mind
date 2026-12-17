@@ -47,3 +47,12 @@ test('feedback setting filters visible wrong cells', () => {
 });
 test('6×6 remaining counts', () => expect(remaining(start([0, 1], false, 6)).slice(1, 3)).toEqual([1, 1]));
 test('settings defaults', () => expect(DEFAULT_SETTINGS).toMatchObject({ livesOn: false, mistakeFeedback: 'all', inputOrder: 'cellFirst', showTimer: true }));
+
+test('conflict message wording (ported from v0.1), with letters on 12×12', async () => {
+  const { conflictMessage } = await import('../game');
+  expect(conflictMessage(9, 0, 4, 7)).toBe('Row 1 already has a 7');
+  expect(conflictMessage(9, 0, 36, 7)).toBe('Column 1 already has a 7');
+  expect(conflictMessage(9, 0, 10, 7)).toBe('Box 1 already has a 7');
+  expect(conflictMessage(6, 0, 7, 2)).toBe('Box 1 already has a 2');
+  expect(conflictMessage(12, 0, 5, 11)).toBe('Row 1 already has a B');
+});
