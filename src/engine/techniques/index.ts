@@ -1,6 +1,8 @@
 import type { SolverState, Step, TechniqueId } from '../types';
 import { findFullHouse, findHiddenSingleBox, findHiddenSingleLine, findNakedSingle } from './singles';
 import { findNakedPair, findPointingPair } from './pairs';
+import { findBoxLineReduction } from './lines';
+import { findHiddenPair } from './hidden';
 
 export const TECHNIQUE_ORDER: TechniqueId[] = [
   'fullHouse', 'hiddenSingleBox', 'hiddenSingleLine', 'nakedSingle',
@@ -18,9 +20,9 @@ export const TECHNIQUES: Record<TechniqueId, (s: SolverState) => Step[]> = {
   nakedSingle: findNakedSingle,
   nakedPair: findNakedPair,
   pointingPair: findPointingPair,
-  // Finders arrive in plan 02 Tasks 3–4.
-  boxLineReduction: () => [],
-  hiddenPair: () => [],
+  boxLineReduction: findBoxLineReduction,
+  hiddenPair: findHiddenPair,
+  // Finders arrive in plan 02 Task 4.
   nakedTriple: () => [],
   hiddenTriple: () => [],
   xWing: () => [],
