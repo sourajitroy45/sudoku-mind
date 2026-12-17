@@ -4,3 +4,4 @@ test('old and dead routes fall back', () => {
   expect(parseHash('#/nonsense')).toEqual({ name: 'home' });
   expect(parseHash('#/game/sm-20261217-140005-ab12')).toEqual({ name: 'game', id: 'sm-20261217-140005-ab12' });
 });
+test('prologue route', () => expect(parseHash('#/prologue')).toEqual({ name: 'prologue' }));

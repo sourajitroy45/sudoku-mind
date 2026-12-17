@@ -5,13 +5,15 @@ export type Route =
   | { name: 'play' }
   | { name: 'game'; id: string }
   | { name: 'saved' }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  | { name: 'prologue' };
 
 /** Unknown hashes go Home; v0.1's '#/arcade/EASY' (old home-screen links) goes to Play. */
 export function parseHash(hash: string): Route {
   if (hash === '#/play' || hash === '#/arcade/EASY') return { name: 'play' };
   if (hash === '#/saved') return { name: 'saved' };
   if (hash === '#/settings') return { name: 'settings' };
+  if (hash === '#/prologue') return { name: 'prologue' };
   const game = /^#\/game\/([\w-]+)$/.exec(hash);
   if (game) return { name: 'game', id: game[1] };
   return { name: 'home' };

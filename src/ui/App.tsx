@@ -4,13 +4,19 @@ import { useRoute, type Go, type Route } from './route';
 import { GameScreen } from './GameScreen';
 import { Home } from './Hub';
 import { PlayPicker } from './PlayPicker';
+import { Prologue } from './Prologue';
 import { SavedGames } from './SavedGames';
 import { SettingsScreen } from './SettingsScreen';
-import { StoreProvider } from './store';
+import { StoreProvider, useStore } from './store';
 import { UpdateToast } from './UpdateToast';
 import './screens.css';
 
 function Screen({ route, go }: { route: Route; go: Go }) {
+  const { settings, setSettings } = useStore();
+  // First launch (or a replay from Settings): Orrin's prologue before anything else.
+  if (!settings.prologueSeen || route.name === 'prologue') {
+    return <Prologue onDone={() => { setSettings({ ...settings, prologueSeen: true }); go({ name: 'home' }); }} />;
+  }
   switch (route.name) {
     case 'play': return <PlayPicker go={go} />;
     case 'game': return <GameScreen key={route.id} id={route.id} go={go} />;

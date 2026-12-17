@@ -11,6 +11,8 @@ export type Settings = {
   inputOrder: 'cellFirst' | 'symbolFirst';
   lastSize: Size;
   lastLevel: Level;
+  /** Orrin's prologue has been seen (shown once on first launch, replayable from Settings). */
+  prologueSeen: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   inputOrder: 'cellFirst',
   lastSize: 9,
   lastLevel: 'EASY',
+  prologueSeen: false,
 };
 
 /** The settings a game carries with it (and reports in its event log). */

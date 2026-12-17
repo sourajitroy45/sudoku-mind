@@ -22,3 +22,11 @@ test('saved game survives a pack change', async () => {
   const back = (await latestSaved(kv))!;
   expect(enterSymbol(back, 1, clock()).result.kind).toBe('correct');   // uses its own solution, no pack needed
 });
+
+test('0.2 settings upgrade: prologue once, others kept', async () => {
+  const kv = memoryKV();
+  const v02 = { ...DEFAULT_SETTINGS, livesOn: true } as Partial<typeof DEFAULT_SETTINGS>;
+  delete v02.prologueSeen;
+  await kv.put('settings', 'settings', v02);
+  expect(await loadSettings(kv)).toMatchObject({ livesOn: true, prologueSeen: false });
+});
