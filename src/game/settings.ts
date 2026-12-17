@@ -13,6 +13,8 @@ export type Settings = {
   lastLevel: Level;
   /** Orrin's prologue has been seen (shown once on first launch, replayable from Settings). */
   prologueSeen: boolean;
+  /** Stars on The Sky when it was last shown (null until first shown), so new stars can animate in. */
+  lastSkyStarCount: number | null;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,6 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastSize: 9,
   lastLevel: 'EASY',
   prologueSeen: false,
+  lastSkyStarCount: null,
 };
 
 /** The settings a game carries with it (and reports in its event log). */
