@@ -57,7 +57,7 @@ function gridOf(s: string): Grid {
   if (!g) { g = parseGrid(s); parsed.set(s, g); }
   return g;
 }
-const solutionOf = (g: Game) => gridOf(g.solution);
+export const solutionOf = (g: Game) => gridOf(g.solution);
 export const isGiven = (g: Game, cell: number) => g.puzzle[cell] !== '.';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -75,7 +75,7 @@ export const elapsed = (g: Game, now: number): number =>
   g.elapsedMs + (g.runningSince !== null ? Math.max(0, now - g.runningSince) : 0);
 
 /** Appends an event carrying the common attributes of the (already updated) game. */
-function withEvent(g: Game, activity: Activity, attrs: EventAttrs, clock: Clock, at = clock.now): Game {
+export function withEvent(g: Game, activity: Activity, attrs: EventAttrs, clock: Clock, at = clock.now): Game {
   const common: EventAttrs = {
     notesMode: g.notesMode,
     elapsedMs: elapsed(g, at),
@@ -162,6 +162,12 @@ export function enterSymbol(g: Game, d: number, clock: Clock): { game: Game; res
 
   if (g.grid[cell] === d) return ignored;
   return placeDigit(g, cell, d, clock, false);
+}
+
+/** A hint's Reveal: places the digit as a revealed (unscored) entry and selects the cell. */
+export function placeRevealed(g: Game, cell: number, d: number, clock: Clock): Game {
+  if (g.status !== 'playing' || isGiven(g, cell) || g.grid[cell] === d) return g;
+  return placeDigit({ ...g, selected: cell }, cell, d, clock, true).game;
 }
 
 /**
