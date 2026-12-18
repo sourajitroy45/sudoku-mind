@@ -1,0 +1,1442 @@
+[
+ {
+  "id": "te-01",
+  "category": "Tech",
+  "question": "Which company began as a Stanford research project called BackRub?",
+  "options": [
+   "Google",
+   "Yahoo",
+   "Netscape"
+  ],
+  "answer": 0,
+  "fact": "Larry Page and Sergey Brin renamed BackRub to Google and founded the company in 1998."
+ },
+ {
+  "id": "te-02",
+  "category": "Tech",
+  "question": "What does HTTP stand for?",
+  "options": [
+   "High Transfer Text Process",
+   "HyperText Transfer Protocol",
+   "Hosted Text Transfer Program"
+  ],
+  "answer": 1,
+  "fact": "Tim Berners-Lee defined HTTP while inventing the World Wide Web at CERN."
+ },
+ {
+  "id": "te-03",
+  "category": "Tech",
+  "question": "Which language did James Gosling create at Sun Microsystems?",
+  "options": [
+   "Python",
+   "Ruby",
+   "Java"
+  ],
+  "answer": 2,
+  "fact": "Java was first called Oak, after a tree outside Gosling's office."
+ },
+ {
+  "id": "te-04",
+  "category": "Tech",
+  "question": "Who created the Linux kernel?",
+  "options": [
+   "Linus Torvalds",
+   "Richard Stallman",
+   "Ken Thompson"
+  ],
+  "answer": 0,
+  "fact": "Torvalds announced it in 1991 as \"just a hobby\" project."
+ },
+ {
+  "id": "te-05",
+  "category": "Tech",
+  "question": "What was the first product Apple ever sold?",
+  "options": [
+   "Macintosh",
+   "Apple I",
+   "Apple II"
+  ],
+  "answer": 1,
+  "fact": "The Apple I went on sale in 1976 for $666.66."
+ },
+ {
+  "id": "te-06",
+  "category": "Tech",
+  "question": "In what year did the first iPhone go on sale?",
+  "options": [
+   "2005",
+   "2009",
+   "2007"
+  ],
+  "answer": 2,
+  "fact": "Steve Jobs unveiled it in January 2007 and it went on sale that June."
+ },
+ {
+  "id": "te-07",
+  "category": "Tech",
+  "question": "Which company owns the Android operating system?",
+  "options": [
+   "Google",
+   "Samsung",
+   "Microsoft"
+  ],
+  "answer": 0,
+  "fact": "Google bought Android Inc. in 2005, before any Android phone existed."
+ },
+ {
+  "id": "te-08",
+  "category": "Tech",
+  "question": "What does CPU stand for?",
+  "options": [
+   "Computer Power Unit",
+   "Central Processing Unit",
+   "Core Program Utility"
+  ],
+  "answer": 1,
+  "fact": "A CPU's clock speed is measured in hertz: cycles per second."
+ },
+ {
+  "id": "te-09",
+  "category": "Tech",
+  "question": "Which language runs inside every web browser?",
+  "options": [
+   "Java",
+   "Perl",
+   "JavaScript"
+  ],
+  "answer": 2,
+  "fact": "Brendan Eich wrote the first version of JavaScript in about ten days in 1995."
+ },
+ {
+  "id": "te-10",
+  "category": "Tech",
+  "question": "Who is often called the first computer programmer?",
+  "options": [
+   "Ada Lovelace",
+   "Grace Hopper",
+   "Alan Turing"
+  ],
+  "answer": 0,
+  "fact": "In 1843 she published an algorithm for Charles Babbage's Analytical Engine."
+ },
+ {
+  "id": "te-11",
+  "category": "Tech",
+  "question": "A moth taped into a 1947 Harvard computer log was the first actual case of what?",
+  "options": [
+   "A virus",
+   "A bug",
+   "A crash"
+  ],
+  "answer": 1,
+  "fact": "The logbook page with the moth is kept at the Smithsonian's National Museum of American History."
+ },
+ {
+  "id": "te-12",
+  "category": "Tech",
+  "question": "What does URL stand for?",
+  "options": [
+   "Universal Routing Link",
+   "User Request Line",
+   "Uniform Resource Locator"
+  ],
+  "answer": 2,
+  "fact": "Tim Berners-Lee later said the double slash in web addresses wasn't really needed."
+ },
+ {
+  "id": "te-13",
+  "category": "Tech",
+  "question": "Which company makes the Windows operating system?",
+  "options": [
+   "Microsoft",
+   "IBM",
+   "Apple"
+  ],
+  "answer": 0,
+  "fact": "Windows 1.0 came out in 1985 as a graphical layer over MS-DOS."
+ },
+ {
+  "id": "te-14",
+  "category": "Tech",
+  "question": "How many bits are in a byte?",
+  "options": [
+   "4",
+   "8",
+   "16"
+  ],
+  "answer": 1,
+  "fact": "Half a byte, 4 bits, is called a nibble."
+ },
+ {
+  "id": "te-15",
+  "category": "Tech",
+  "question": "Which company bought YouTube in 2006?",
+  "options": [
+   "Yahoo",
+   "Microsoft",
+   "Google"
+  ],
+  "answer": 2,
+  "fact": "Google paid $1.65 billion in stock, less than two years after YouTube launched."
+ },
+ {
+  "id": "te-16",
+  "category": "Tech",
+  "question": "What was the first video ever uploaded to YouTube?",
+  "options": [
+   "Me at the zoo",
+   "Charlie bit my finger",
+   "Evolution of Dance"
+  ],
+  "answer": 0,
+  "fact": "Co-founder Jawed Karim uploaded the 19-second clip on 23 April 2005."
+ },
+ {
+  "id": "te-17",
+  "category": "Tech",
+  "question": "Who proposed the \"imitation game\" to ask whether machines can think?",
+  "options": [
+   "Charles Babbage",
+   "Alan Turing",
+   "John von Neumann"
+  ],
+  "answer": 1,
+  "fact": "Turing described it in a 1950 paper; it's now called the Turing test."
+ },
+ {
+  "id": "te-18",
+  "category": "Tech",
+  "question": "What does the name Wi-Fi officially stand for?",
+  "options": [
+   "Wireless Fidelity",
+   "Wide Field Internet",
+   "Nothing: it's a brand name"
+  ],
+  "answer": 2,
+  "fact": "A branding firm coined it in 1999 as a play on hi-fi."
+ },
+ {
+  "id": "te-19",
+  "category": "Tech",
+  "question": "Which company developed the PlayStation?",
+  "options": [
+   "Sony",
+   "Nintendo",
+   "Sega"
+  ],
+  "answer": 0,
+  "fact": "It grew out of a cancelled CD add-on Sony was building with Nintendo."
+ },
+ {
+  "id": "te-20",
+  "category": "Tech",
+  "question": "Who created the Python programming language?",
+  "options": [
+   "Bjarne Stroustrup",
+   "Guido van Rossum",
+   "Dennis Ritchie"
+  ],
+  "answer": 1,
+  "fact": "Python is named after Monty Python's Flying Circus, not the snake."
+ },
+ {
+  "id": "bu-01",
+  "category": "Business",
+  "question": "Which company did Jeff Bezos start as an online bookstore?",
+  "options": [
+   "Amazon",
+   "eBay",
+   "Barnes & Noble"
+  ],
+  "answer": 0,
+  "fact": "Amazon was first incorporated in 1994 under the name Cadabra."
+ },
+ {
+  "id": "bu-02",
+  "category": "Business",
+  "question": "Which brand's slogan is \"Just Do It\"?",
+  "options": [
+   "Adidas",
+   "Nike",
+   "Reebok"
+  ],
+  "answer": 1,
+  "fact": "The slogan first ran in a 1988 ad campaign."
+ },
+ {
+  "id": "bu-03",
+  "category": "Business",
+  "question": "What does IPO stand for?",
+  "options": [
+   "International Price Order",
+   "Internal Profit Outlook",
+   "Initial Public Offering"
+  ],
+  "answer": 2,
+  "fact": "An IPO is when a private company first sells shares to the public."
+ },
+ {
+  "id": "bu-04",
+  "category": "Business",
+  "question": "Which company does Warren Buffett lead?",
+  "options": [
+   "Berkshire Hathaway",
+   "BlackRock",
+   "Vanguard"
+  ],
+  "answer": 0,
+  "fact": "Berkshire Hathaway began as a textile company in New England."
+ },
+ {
+  "id": "bu-05",
+  "category": "Business",
+  "question": "Which chain created the Big Mac?",
+  "options": [
+   "Burger King",
+   "McDonald's",
+   "Wendy's"
+  ],
+  "answer": 1,
+  "fact": "The Economist compares currencies using the burger's price: the Big Mac Index."
+ },
+ {
+  "id": "bu-06",
+  "category": "Business",
+  "question": "Which Indian group bought Jaguar Land Rover in 2008?",
+  "options": [
+   "Mahindra",
+   "Reliance",
+   "Tata"
+  ],
+  "answer": 2,
+  "fact": "Tata Motors bought the two brands from Ford."
+ },
+ {
+  "id": "bu-07",
+  "category": "Business",
+  "question": "Elon Musk's X.com merged with Confinity and became what?",
+  "options": [
+   "PayPal",
+   "Zip2",
+   "Stripe"
+  ],
+  "answer": 0,
+  "fact": "The merger came in 2000; the company took the PayPal name in 2001."
+ },
+ {
+  "id": "bu-08",
+  "category": "Business",
+  "question": "In a \"bear market\", prices are mostly…",
+  "options": [
+   "Rising",
+   "Falling",
+   "Unchanged"
+  ],
+  "answer": 1,
+  "fact": "A bull market is the opposite: prices broadly rising."
+ },
+ {
+  "id": "bu-09",
+  "category": "Business",
+  "question": "Which company bought Instagram in 2012?",
+  "options": [
+   "Google",
+   "Twitter",
+   "Facebook"
+  ],
+  "answer": 2,
+  "fact": "Facebook paid about $1 billion for the app."
+ },
+ {
+  "id": "bu-10",
+  "category": "Business",
+  "question": "Henry Ford's moving assembly line (1913) built which car?",
+  "options": [
+   "Model T",
+   "Model A",
+   "Mustang"
+  ],
+  "answer": 0,
+  "fact": "Build time per car fell from over 12 hours to about 93 minutes."
+ },
+ {
+  "id": "bu-11",
+  "category": "Business",
+  "question": "Which coffee chain is named after a character in Moby-Dick?",
+  "options": [
+   "Costa",
+   "Starbucks",
+   "Tim Hortons"
+  ],
+  "answer": 1,
+  "fact": "Starbuck is the first mate of the whaling ship Pequod."
+ },
+ {
+  "id": "bu-12",
+  "category": "Business",
+  "question": "Which company started in 1938 selling dried fish and noodles?",
+  "options": [
+   "LG",
+   "Hyundai",
+   "Samsung"
+  ],
+  "answer": 2,
+  "fact": "Samsung began as a small trading company in Daegu, Korea."
+ },
+ {
+  "id": "bu-13",
+  "category": "Business",
+  "question": "What does B2B mean?",
+  "options": [
+   "Business to business",
+   "Back to basics",
+   "Bank to bank"
+  ],
+  "answer": 0,
+  "fact": "B2C, business to consumer, is its retail counterpart."
+ },
+ {
+  "id": "bu-14",
+  "category": "Business",
+  "question": "Which company introduced the Walkman in 1979?",
+  "options": [
+   "Panasonic",
+   "Sony",
+   "Philips"
+  ],
+  "answer": 1,
+  "fact": "The first model was the blue-and-silver TPS-L2."
+ },
+ {
+  "id": "bu-15",
+  "category": "Business",
+  "question": "Who founded Microsoft with Bill Gates?",
+  "options": [
+   "Steve Wozniak",
+   "Steve Ballmer",
+   "Paul Allen"
+  ],
+  "answer": 2,
+  "fact": "Microsoft was founded in Albuquerque, New Mexico, in 1975."
+ },
+ {
+  "id": "bu-16",
+  "category": "Business",
+  "question": "Which brand's name comes from its founder's initials, farm and village?",
+  "options": [
+   "IKEA",
+   "H&M",
+   "LEGO"
+  ],
+  "answer": 0,
+  "fact": "IKEA stands for Ingvar Kamprad, Elmtaryd, Agunnaryd."
+ },
+ {
+  "id": "bu-17",
+  "category": "Business",
+  "question": "The name LEGO comes from Danish words meaning…",
+  "options": [
+   "Build together",
+   "Play well",
+   "Little bricks"
+  ],
+  "answer": 1,
+  "fact": "LEGO began in 1932 in Billund, Denmark, making wooden toys."
+ },
+ {
+  "id": "bu-18",
+  "category": "Business",
+  "question": "Which US stock index was first published in 1896 with 12 companies?",
+  "options": [
+   "S&P 500",
+   "Nasdaq Composite",
+   "Dow Jones Industrial Average"
+  ],
+  "answer": 2,
+  "fact": "Today the Dow tracks 30 large US companies."
+ },
+ {
+  "id": "bu-19",
+  "category": "Business",
+  "question": "Which games company began in 1889 making playing cards?",
+  "options": [
+   "Nintendo",
+   "Sega",
+   "Konami"
+  ],
+  "answer": 0,
+  "fact": "Its first product was hanafuda, Japanese flower cards."
+ },
+ {
+  "id": "bu-20",
+  "category": "Business",
+  "question": "What does S&P stand for in the S&P 500?",
+  "options": [
+   "Stocks & Profits",
+   "Standard & Poor's",
+   "Sales & Purchases"
+  ],
+  "answer": 1,
+  "fact": "The index tracks about 500 large companies listed in the US."
+ },
+ {
+  "id": "su-01",
+  "category": "Stand-up Comedy",
+  "question": "Whose 2000 HBO special was called Killing Them Softly?",
+  "options": [
+   "Dave Chappelle",
+   "Chris Rock",
+   "Eddie Murphy"
+  ],
+  "answer": 0,
+  "fact": "Chappelle later created the sketch series Chappelle's Show."
+ },
+ {
+  "id": "su-02",
+  "category": "Stand-up Comedy",
+  "question": "Which 1983 Eddie Murphy special is remembered for his red leather suit?",
+  "options": [
+   "Raw",
+   "Delirious",
+   "Bigger & Blacker"
+  ],
+  "answer": 1,
+  "fact": "His 1987 concert film Raw followed it."
+ },
+ {
+  "id": "su-03",
+  "category": "Stand-up Comedy",
+  "question": "Who hosted The Tonight Show for 30 years until 1992?",
+  "options": [
+   "Jay Leno",
+   "David Letterman",
+   "Johnny Carson"
+  ],
+  "answer": 2,
+  "fact": "An invitation to sit on Carson's couch could launch a comic's career."
+ },
+ {
+  "id": "su-04",
+  "category": "Stand-up Comedy",
+  "question": "Who co-created Seinfeld with Jerry Seinfeld?",
+  "options": [
+   "Larry David",
+   "Jason Alexander",
+   "Garry Shandling"
+  ],
+  "answer": 0,
+  "fact": "Larry David later created Curb Your Enthusiasm."
+ },
+ {
+  "id": "su-05",
+  "category": "Stand-up Comedy",
+  "question": "George Carlin's famous routine listed seven words you can't say on…",
+  "options": [
+   "Stage",
+   "Television",
+   "A first date"
+  ],
+  "answer": 1,
+  "fact": "A 1973 radio broadcast of a version of it led to a 1978 US Supreme Court case."
+ },
+ {
+  "id": "su-06",
+  "category": "Stand-up Comedy",
+  "question": "Who recorded the special Nanette at the Sydney Opera House?",
+  "options": [
+   "Ali Wong",
+   "Tig Notaro",
+   "Hannah Gadsby"
+  ],
+  "answer": 2,
+  "fact": "Released in 2018, Nanette questioned how stand-up itself works."
+ },
+ {
+  "id": "su-07",
+  "category": "Stand-up Comedy",
+  "question": "Ali Wong filmed her first Netflix special, Baby Cobra, while she was…",
+  "options": [
+   "Pregnant",
+   "Recovering from surgery",
+   "On her honeymoon"
+  ],
+  "answer": 0,
+  "fact": "She filmed her next special, Hard Knock Wife, while pregnant again."
+ },
+ {
+  "id": "su-08",
+  "category": "Stand-up Comedy",
+  "question": "Who created the original UK version of The Office with Stephen Merchant?",
+  "options": [
+   "Eddie Izzard",
+   "Ricky Gervais",
+   "Jimmy Carr"
+  ],
+  "answer": 1,
+  "fact": "Gervais also played its manager, David Brent."
+ },
+ {
+  "id": "su-09",
+  "category": "Stand-up Comedy",
+  "question": "Whose 1998 stand-up show was called Dress to Kill?",
+  "options": [
+   "Billy Connolly",
+   "Ross Noble",
+   "Eddie Izzard"
+  ],
+  "answer": 2,
+  "fact": "Izzard has performed stand-up in French, German and Spanish."
+ },
+ {
+  "id": "su-10",
+  "category": "Stand-up Comedy",
+  "question": "Robin Williams became a star playing an alien in which show?",
+  "options": [
+   "Mork & Mindy",
+   "Taxi",
+   "Cheers"
+  ],
+  "answer": 0,
+  "fact": "Mork first appeared in a 1978 episode of Happy Days."
+ },
+ {
+  "id": "su-11",
+  "category": "Stand-up Comedy",
+  "question": "Which Indian comedian's special Landing won an International Emmy for comedy?",
+  "options": [
+   "Zakir Khan",
+   "Vir Das",
+   "Kenny Sebastian"
+  ],
+  "answer": 1,
+  "fact": "The award was a tie with the sitcom Derry Girls."
+ },
+ {
+  "id": "su-12",
+  "category": "Stand-up Comedy",
+  "question": "What was Zakir Khan's 2017 Amazon Prime Video special called?",
+  "options": [
+   "Kaksha Gyarvi",
+   "Tathastu",
+   "Haq Se Single"
+  ],
+  "answer": 2,
+  "fact": "His \"sakht launda\" persona became a widely shared catchphrase."
+ },
+ {
+  "id": "su-13",
+  "category": "Stand-up Comedy",
+  "question": "Who hosted The Daily Show from 1999 to 2015?",
+  "options": [
+   "Jon Stewart",
+   "Trevor Noah",
+   "Stephen Colbert"
+  ],
+  "answer": 0,
+  "fact": "Trevor Noah took over the desk in 2015."
+ },
+ {
+  "id": "su-14",
+  "category": "Stand-up Comedy",
+  "question": "Which comedian wrote the memoir Born a Crime?",
+  "options": [
+   "Hasan Minhaj",
+   "Trevor Noah",
+   "Kevin Hart"
+  ],
+  "answer": 1,
+  "fact": "The title refers to his birth to a Black mother and white father under apartheid."
+ },
+ {
+  "id": "su-15",
+  "category": "Stand-up Comedy",
+  "question": "Jerry Seinfeld's web series is Comedians in Cars Getting…",
+  "options": [
+   "Lunch",
+   "Lost",
+   "Coffee"
+  ],
+  "answer": 2,
+  "fact": "Each episode pairs a comedian with a classic car chosen to suit them."
+ },
+ {
+  "id": "su-16",
+  "category": "Stand-up Comedy",
+  "question": "Whose 1996 special Bring the Pain won two Emmy Awards?",
+  "options": [
+   "Chris Rock",
+   "Dave Chappelle",
+   "Bernie Mac"
+  ],
+  "answer": 0,
+  "fact": "Rock went on to host the Academy Awards in 2005 and 2016."
+ },
+ {
+  "id": "su-17",
+  "category": "Stand-up Comedy",
+  "question": "In 1986 Joan Rivers launched which network with its very first show?",
+  "options": [
+   "NBC",
+   "Fox",
+   "CBS"
+  ],
+  "answer": 1,
+  "fact": "The Late Show Starring Joan Rivers premiered on 9 October 1986."
+ },
+ {
+  "id": "su-18",
+  "category": "Stand-up Comedy",
+  "question": "Which prop did Steve Martin famously wear on stage in the 1970s?",
+  "options": [
+   "A lampshade",
+   "A fez",
+   "An arrow through his head"
+  ],
+  "answer": 2,
+  "fact": "His 1978 album A Wild and Crazy Guy went platinum."
+ },
+ {
+  "id": "su-19",
+  "category": "Stand-up Comedy",
+  "question": "In 2015 Kevin Hart played stand-up to over 50,000 people in what kind of venue?",
+  "options": [
+   "A football stadium",
+   "A racecourse",
+   "A cathedral"
+  ],
+  "answer": 0,
+  "fact": "The Philadelphia show was filmed for his concert film What Now?"
+ },
+ {
+  "id": "su-20",
+  "category": "Stand-up Comedy",
+  "question": "Which comedian, convicted of obscenity in 1964, got New York's first posthumous pardon?",
+  "options": [
+   "Mort Sahl",
+   "Lenny Bruce",
+   "Redd Foxx"
+  ],
+  "answer": 1,
+  "fact": "Governor George Pataki granted the pardon in 2003."
+ },
+ {
+  "id": "of-01",
+  "category": "The Office (US)",
+  "question": "What is the name of the paper company in The Office?",
+  "options": [
+   "Dunder Mifflin",
+   "Sabre",
+   "Staples"
+  ],
+  "answer": 0,
+  "fact": "Sabre, a printer company, buys Dunder Mifflin in season 6."
+ },
+ {
+  "id": "of-02",
+  "category": "The Office (US)",
+  "question": "In which city is the show's branch?",
+  "options": [
+   "Stamford",
+   "Scranton",
+   "Utica"
+  ],
+  "answer": 1,
+  "fact": "Scranton is in northeastern Pennsylvania."
+ },
+ {
+  "id": "of-03",
+  "category": "The Office (US)",
+  "question": "Who plays Michael Scott?",
+  "options": [
+   "Rainn Wilson",
+   "John Krasinski",
+   "Steve Carell"
+  ],
+  "answer": 2,
+  "fact": "Carell left the show at the end of season 7."
+ },
+ {
+  "id": "of-04",
+  "category": "The Office (US)",
+  "question": "What does Dwight grow on his farm?",
+  "options": [
+   "Beets",
+   "Potatoes",
+   "Corn"
+  ],
+  "answer": 0,
+  "fact": "Schrute Farms also takes guests as a bed and breakfast."
+ },
+ {
+  "id": "of-05",
+  "category": "The Office (US)",
+  "question": "What does Jim put Dwight's stapler in?",
+  "options": [
+   "The fridge",
+   "Jell-O",
+   "A vending machine"
+  ],
+  "answer": 1,
+  "fact": "The prank happens in the very first episode."
+ },
+ {
+  "id": "of-06",
+  "category": "The Office (US)",
+  "question": "What are Michael's yearly office awards called?",
+  "options": [
+   "The Scrantys",
+   "The Mifflins",
+   "The Dundies"
+  ],
+  "answer": 2,
+  "fact": "He hosts them at a Chili's restaurant."
+ },
+ {
+  "id": "of-07",
+  "category": "The Office (US)",
+  "question": "Before Jim, Pam was engaged to which warehouse worker?",
+  "options": [
+   "Roy",
+   "Darryl",
+   "Lonny"
+  ],
+  "answer": 0,
+  "fact": "Roy and Pam had been engaged for years without setting a date."
+ },
+ {
+  "id": "of-08",
+  "category": "The Office (US)",
+  "question": "Which co-worker in HR does Michael dislike most?",
+  "options": [
+   "Oscar",
+   "Toby",
+   "Creed"
+  ],
+  "answer": 1,
+  "fact": "Toby moves to Costa Rica at the end of season 4."
+ },
+ {
+  "id": "of-09",
+  "category": "The Office (US)",
+  "question": "In a famous cold open, Kevin spills a big pot of what?",
+  "options": [
+   "Soup",
+   "Coffee",
+   "Chili"
+  ],
+  "answer": 2,
+  "fact": "He calls it his famous chili, a family recipe."
+ },
+ {
+  "id": "of-10",
+  "category": "The Office (US)",
+  "question": "Who is the hero of Michael's movie Threat Level Midnight?",
+  "options": [
+   "Michael Scarn",
+   "Jack Bauer",
+   "Agent Scott"
+  ],
+  "answer": 0,
+  "fact": "Jim plays the villain, Goldenface."
+ },
+ {
+  "id": "of-11",
+  "category": "The Office (US)",
+  "question": "Will Ferrell guest-stars as which branch manager?",
+  "options": [
+   "Robert California",
+   "Deangelo Vickers",
+   "Charles Miner"
+  ],
+  "answer": 1,
+  "fact": "Robert California is played by James Spader."
+ },
+ {
+  "id": "of-12",
+  "category": "The Office (US)",
+  "question": "What is Creed's job at Dunder Mifflin?",
+  "options": [
+   "Accounting",
+   "Customer service",
+   "Quality assurance"
+  ],
+  "answer": 2,
+  "fact": "Creed Bratton, who plays him, was in the 1960s band The Grass Roots."
+ },
+ {
+  "id": "of-13",
+  "category": "The Office (US)",
+  "question": "Which of Michael's girlfriends was his boss at corporate?",
+  "options": [
+   "Jan Levinson",
+   "Holly Flax",
+   "Carol Stills"
+  ],
+  "answer": 0,
+  "fact": "Holly, played by Amy Ryan, is the one Michael marries."
+ },
+ {
+  "id": "of-14",
+  "category": "The Office (US)",
+  "question": "Complete Michael's catchphrase: \"That's what ___ said.\"",
+  "options": [
+   "he",
+   "she",
+   "I"
+  ],
+  "answer": 1,
+  "fact": "He says it in the very first episode."
+ },
+ {
+  "id": "of-15",
+  "category": "The Office (US)",
+  "question": "Who plays Dwight Schrute?",
+  "options": [
+   "Ed Helms",
+   "Craig Robinson",
+   "Rainn Wilson"
+  ],
+  "answer": 2,
+  "fact": "Dwight's title is assistant (to the) regional manager."
+ },
+ {
+  "id": "of-16",
+  "category": "The Office (US)",
+  "question": "What is Andy's a cappella group at Cornell called?",
+  "options": [
+   "Here Comes Treble",
+   "The Nutcrackers",
+   "Big Red Notes"
+  ],
+  "answer": 0,
+  "fact": "Andy rarely lets anyone forget he went to Cornell."
+ },
+ {
+  "id": "of-17",
+  "category": "The Office (US)",
+  "question": "What is the company Michael starts after he quits?",
+  "options": [
+   "Prestige Direct",
+   "Michael Scott Paper Company",
+   "Scott's Tots Paper"
+  ],
+  "answer": 1,
+  "fact": "Pam and Ryan join him as its first salespeople."
+ },
+ {
+  "id": "of-18",
+  "category": "The Office (US)",
+  "question": "Kevin's band Scrantonicity is a tribute to which band?",
+  "options": [
+   "Queen",
+   "U2",
+   "The Police"
+  ],
+  "answer": 2,
+  "fact": "Kevin plays the drums."
+ },
+ {
+  "id": "of-19",
+  "category": "The Office (US)",
+  "question": "Who is Mose to Dwight?",
+  "options": [
+   "His cousin",
+   "His brother",
+   "His uncle"
+  ],
+  "answer": 0,
+  "fact": "Mose is played by Michael Schur, one of the show's writers."
+ },
+ {
+  "id": "of-20",
+  "category": "The Office (US)",
+  "question": "The Office (US) is adapted from a show from which country?",
+  "options": [
+   "Australia",
+   "The United Kingdom",
+   "Canada"
+  ],
+  "answer": 1,
+  "fact": "The US version ran for nine seasons, from 2005 to 2013."
+ },
+ {
+  "id": "cr-01",
+  "category": "Cricket",
+  "question": "How many players does each side have on the field?",
+  "options": [
+   "11",
+   "9",
+   "12"
+  ],
+  "answer": 0,
+  "fact": "Concussion substitutes, allowed since 2019, may both bat and bowl."
+ },
+ {
+  "id": "cr-02",
+  "category": "Cricket",
+  "question": "Who was the first player to score 100 international centuries?",
+  "options": [
+   "Virat Kohli",
+   "Sachin Tendulkar",
+   "Ricky Ponting"
+  ],
+  "answer": 1,
+  "fact": "His hundredth came against Bangladesh in the 2012 Asia Cup."
+ },
+ {
+  "id": "cr-03",
+  "category": "Cricket",
+  "question": "In which year did India win its first men's Cricket World Cup?",
+  "options": [
+   "1987",
+   "1975",
+   "1983"
+  ],
+  "answer": 2,
+  "fact": "Kapil Dev's team beat the West Indies in the final at Lord's."
+ },
+ {
+  "id": "cr-04",
+  "category": "Cricket",
+  "question": "How many legal balls make an over?",
+  "options": [
+   "6",
+   "5",
+   "8"
+  ],
+  "answer": 0,
+  "fact": "Australia used eight-ball overs in some seasons until 1979."
+ },
+ {
+  "id": "cr-05",
+  "category": "Cricket",
+  "question": "Who holds the highest Test innings, 400 not out (as of 2026)?",
+  "options": [
+   "Matthew Hayden",
+   "Brian Lara",
+   "Virender Sehwag"
+  ],
+  "answer": 1,
+  "fact": "Lara made it against England in Antigua in 2004."
+ },
+ {
+  "id": "cr-06",
+  "category": "Cricket",
+  "question": "What does LBW stand for?",
+  "options": [
+   "Long ball wide",
+   "Late bat wicket",
+   "Leg before wicket"
+  ],
+  "answer": 2,
+  "fact": "LBW is given only if the ball would have gone on to hit the stumps."
+ },
+ {
+  "id": "cr-07",
+  "category": "Cricket",
+  "question": "Which ground is called the Home of Cricket?",
+  "options": [
+   "Lord's",
+   "The Oval",
+   "Eden Gardens"
+  ],
+  "answer": 0,
+  "fact": "It is named after Thomas Lord, who founded the ground."
+ },
+ {
+  "id": "cr-08",
+  "category": "Cricket",
+  "question": "England play which country for the Ashes?",
+  "options": [
+   "South Africa",
+   "Australia",
+   "New Zealand"
+  ],
+  "answer": 1,
+  "fact": "The name comes from an 1882 mock obituary of English cricket."
+ },
+ {
+  "id": "cr-09",
+  "category": "Cricket",
+  "question": "How many overs does each side get in a T20 match?",
+  "options": [
+   "25",
+   "15",
+   "20"
+  ],
+  "answer": 2,
+  "fact": "The first men's T20 international was played in 2005."
+ },
+ {
+  "id": "cr-10",
+  "category": "Cricket",
+  "question": "Who captained India to the 2011 World Cup title?",
+  "options": [
+   "MS Dhoni",
+   "Virat Kohli",
+   "Sourav Ganguly"
+  ],
+  "answer": 0,
+  "fact": "Dhoni finished the final with a six at the Wankhede Stadium."
+ },
+ {
+  "id": "cr-11",
+  "category": "Cricket",
+  "question": "Who has taken the most Test wickets (as of 2026)?",
+  "options": [
+   "Shane Warne",
+   "Muttiah Muralitharan",
+   "James Anderson"
+  ],
+  "answer": 1,
+  "fact": "He took his 800th with the last ball he bowled in Tests."
+ },
+ {
+  "id": "cr-12",
+  "category": "Cricket",
+  "question": "What is a \"duck\" in cricket?",
+  "options": [
+   "A six off the first ball",
+   "A no-ball",
+   "Out for zero"
+  ],
+  "answer": 2,
+  "fact": "A golden duck is being out on the very first ball faced."
+ },
+ {
+  "id": "cr-13",
+  "category": "Cricket",
+  "question": "Which team won the first IPL season in 2008?",
+  "options": [
+   "Rajasthan Royals",
+   "Chennai Super Kings",
+   "Mumbai Indians"
+  ],
+  "answer": 0,
+  "fact": "They were captained by Shane Warne."
+ },
+ {
+  "id": "cr-14",
+  "category": "Cricket",
+  "question": "How many stumps make up a wicket?",
+  "options": [
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": 1,
+  "fact": "Two bails sit on top of the stumps."
+ },
+ {
+  "id": "cr-15",
+  "category": "Cricket",
+  "question": "Who bowled the \"Ball of the Century\" in 1993?",
+  "options": [
+   "Anil Kumble",
+   "Muttiah Muralitharan",
+   "Shane Warne"
+  ],
+  "answer": 2,
+  "fact": "It bowled England's Mike Gatting at Old Trafford."
+ },
+ {
+  "id": "cr-16",
+  "category": "Cricket",
+  "question": "Who scored the first double century in men's ODIs?",
+  "options": [
+   "Sachin Tendulkar",
+   "Virender Sehwag",
+   "Rohit Sharma"
+  ],
+  "answer": 0,
+  "fact": "He made 200 not out against South Africa in Gwalior in 2010."
+ },
+ {
+  "id": "cr-17",
+  "category": "Cricket",
+  "question": "Which team won the first men's Cricket World Cup in 1975?",
+  "options": [
+   "Australia",
+   "West Indies",
+   "England"
+  ],
+  "answer": 1,
+  "fact": "They won the next one, in 1979, too."
+ },
+ {
+  "id": "cr-18",
+  "category": "Cricket",
+  "question": "How long is a cricket pitch?",
+  "options": [
+   "20 yards",
+   "24 yards",
+   "22 yards"
+  ],
+  "answer": 2,
+  "fact": "That's one chain, an old surveying unit."
+ },
+ {
+  "id": "cr-19",
+  "category": "Cricket",
+  "question": "Which Indian bowler took all 10 wickets in a Test innings in 1999?",
+  "options": [
+   "Anil Kumble",
+   "Harbhajan Singh",
+   "Javagal Srinath"
+  ],
+  "answer": 0,
+  "fact": "England's Jim Laker had done it first, in 1956."
+ },
+ {
+  "id": "cr-20",
+  "category": "Cricket",
+  "question": "What is a maiden over?",
+  "options": [
+   "The first over of a match",
+   "An over with no runs conceded",
+   "An over that takes a wicket"
+  ],
+  "answer": 1,
+  "fact": "A wicket maiden is a maiden in which the bowler also takes a wicket."
+ },
+ {
+  "id": "ge-01",
+  "category": "Geography",
+  "question": "What is the longest river in Africa?",
+  "options": [
+   "The Nile",
+   "The Congo",
+   "The Niger"
+  ],
+  "answer": 0,
+  "fact": "The Nile empties into the Mediterranean Sea."
+ },
+ {
+  "id": "ge-02",
+  "category": "Geography",
+  "question": "What is the capital of Australia?",
+  "options": [
+   "Sydney",
+   "Canberra",
+   "Melbourne"
+  ],
+  "answer": 1,
+  "fact": "Canberra was chosen as a compromise between Sydney and Melbourne."
+ },
+ {
+  "id": "ge-03",
+  "category": "Geography",
+  "question": "Which is the largest ocean?",
+  "options": [
+   "Atlantic",
+   "Indian",
+   "Pacific"
+  ],
+  "answer": 2,
+  "fact": "It covers about a third of Earth's surface."
+ },
+ {
+  "id": "ge-04",
+  "category": "Geography",
+  "question": "Mount Everest sits on the border of Nepal and…",
+  "options": [
+   "China",
+   "India",
+   "Bhutan"
+  ],
+  "answer": 0,
+  "fact": "Its official height, set in 2020, is 8,848.86 metres."
+ },
+ {
+  "id": "ge-05",
+  "category": "Geography",
+  "question": "Which country has the most people (as of 2026)?",
+  "options": [
+   "China",
+   "India",
+   "United States"
+  ],
+  "answer": 1,
+  "fact": "India passed China in 2023, by UN estimates."
+ },
+ {
+  "id": "ge-06",
+  "category": "Geography",
+  "question": "What is the smallest country in the world?",
+  "options": [
+   "Monaco",
+   "San Marino",
+   "Vatican City"
+  ],
+  "answer": 2,
+  "fact": "It covers less than half a square kilometre."
+ },
+ {
+  "id": "ge-07",
+  "category": "Geography",
+  "question": "What is the largest hot desert in the world?",
+  "options": [
+   "The Sahara",
+   "The Arabian",
+   "The Kalahari"
+  ],
+  "answer": 0,
+  "fact": "Antarctica is the largest desert of all, a cold one."
+ },
+ {
+  "id": "ge-08",
+  "category": "Geography",
+  "question": "Which country spans the most time zones?",
+  "options": [
+   "Russia",
+   "France",
+   "United States"
+  ],
+  "answer": 1,
+  "fact": "Counting its overseas territories, France spans 12 time zones."
+ },
+ {
+  "id": "ge-09",
+  "category": "Geography",
+  "question": "What is the capital of Canada?",
+  "options": [
+   "Toronto",
+   "Montreal",
+   "Ottawa"
+  ],
+  "answer": 2,
+  "fact": "Queen Victoria chose Ottawa as the capital in 1857."
+ },
+ {
+  "id": "ge-10",
+  "category": "Geography",
+  "question": "Which strait separates Europe and Africa?",
+  "options": [
+   "Strait of Gibraltar",
+   "Bosphorus",
+   "Strait of Hormuz"
+  ],
+  "answer": 0,
+  "fact": "At its narrowest it is about 14 km wide."
+ },
+ {
+  "id": "ge-11",
+  "category": "Geography",
+  "question": "Which country is home to Machu Picchu?",
+  "options": [
+   "Bolivia",
+   "Peru",
+   "Chile"
+  ],
+  "answer": 1,
+  "fact": "The Inca citadel sits about 2,400 metres up in the Andes."
+ },
+ {
+  "id": "ge-12",
+  "category": "Geography",
+  "question": "Which is the highest waterfall in the world?",
+  "options": [
+   "Niagara Falls",
+   "Victoria Falls",
+   "Angel Falls"
+  ],
+  "answer": 2,
+  "fact": "Its water drops 979 metres in Venezuela's highlands."
+ },
+ {
+  "id": "ge-13",
+  "category": "Geography",
+  "question": "What is the largest country by area?",
+  "options": [
+   "Russia",
+   "Canada",
+   "China"
+  ],
+  "answer": 0,
+  "fact": "It spans 11 time zones."
+ },
+ {
+  "id": "ge-14",
+  "category": "Geography",
+  "question": "Lake Baikal, the world's deepest lake, is in which country?",
+  "options": [
+   "Mongolia",
+   "Russia",
+   "Kazakhstan"
+  ],
+  "answer": 1,
+  "fact": "It holds about a fifth of Earth's unfrozen surface fresh water."
+ },
+ {
+  "id": "ge-15",
+  "category": "Geography",
+  "question": "In which country is the historic city of Timbuktu?",
+  "options": [
+   "Niger",
+   "Morocco",
+   "Mali"
+  ],
+  "answer": 2,
+  "fact": "It was a great centre of Islamic learning in the 15th and 16th centuries."
+ },
+ {
+  "id": "ge-16",
+  "category": "Geography",
+  "question": "Which line of latitude runs through the middle of India?",
+  "options": [
+   "Tropic of Cancer",
+   "Equator",
+   "Tropic of Capricorn"
+  ],
+  "answer": 0,
+  "fact": "It crosses eight Indian states."
+ },
+ {
+  "id": "ge-17",
+  "category": "Geography",
+  "question": "Which continent has no permanent residents?",
+  "options": [
+   "Australia",
+   "Antarctica",
+   "South America"
+  ],
+  "answer": 1,
+  "fact": "Scientists live there in research stations, but none for good."
+ },
+ {
+  "id": "ge-18",
+  "category": "Geography",
+  "question": "Which country is nicknamed the land of a thousand lakes?",
+  "options": [
+   "Canada",
+   "Sweden",
+   "Finland"
+  ],
+  "answer": 2,
+  "fact": "Finland in fact has close to 190,000 lakes."
+ },
+ {
+  "id": "ge-19",
+  "category": "Geography",
+  "question": "What is the capital of New Zealand?",
+  "options": [
+   "Wellington",
+   "Auckland",
+   "Christchurch"
+  ],
+  "answer": 0,
+  "fact": "It is the southernmost capital of a sovereign state."
+ },
+ {
+  "id": "ge-20",
+  "category": "Geography",
+  "question": "Into which ocean does the Amazon River flow?",
+  "options": [
+   "Pacific",
+   "Atlantic",
+   "Indian"
+  ],
+  "answer": 1,
+  "fact": "The Amazon carries more water than any other river."
+ }
+]

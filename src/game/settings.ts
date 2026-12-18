@@ -25,6 +25,8 @@ export type Settings = {
   volume: number;
   /** 0.4.1: iPhone sound plays even with the silent switch on (pauses other apps' music while sound is on). */
   playOnSilent: boolean;
+  /** 0.5: trivia question ids already shown (Last Light picks unseen ones first). */
+  triviaSeen: string[];
   /** Highest rank already celebrated (null until first set, so upgrades don't pop a level-up). */
   lastRankShown: string | null;
 };
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   music: false,
   volume: 0.6,
   playOnSilent: true,
+  triviaSeen: [],
   lastRankShown: null,
 };
 
