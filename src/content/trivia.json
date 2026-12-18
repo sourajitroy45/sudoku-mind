@@ -278,14 +278,14 @@
  {
   "id": "bu-04",
   "category": "Business",
-  "question": "Which company does Warren Buffett lead?",
+  "question": "Which company did Warren Buffett run as CEO for six decades?",
   "options": [
    "Berkshire Hathaway",
    "BlackRock",
    "Vanguard"
   ],
   "answer": 0,
-  "fact": "Berkshire Hathaway began as a textile company in New England."
+  "fact": "He took control in 1965; Greg Abel became chief executive at the start of 2026."
  },
  {
   "id": "bu-05",
@@ -482,7 +482,7 @@
  {
   "id": "su-01",
   "category": "Stand-up Comedy",
-  "question": "Whose 2000 HBO special was called Killing Them Softly?",
+  "question": "Whose 2000 HBO special was called Killin' Them Softly?",
   "options": [
    "Dave Chappelle",
    "Chris Rock",
