@@ -5,6 +5,7 @@ import { listHistory, listSaved } from '../storage/repo';
 import { LEVEL_LABEL, SIZE_NAME, skyCountLine } from './copy';
 import { formatTime } from './format';
 import type { Go } from './route';
+import { cacheHome, cachedHome } from './screenCache';
 import { StarLayers } from './StarLayers';
 import { useStore } from './store';
 import './home.css';
@@ -12,15 +13,17 @@ import './home.css';
 /** The Sky: a progress ring of relit stars, your unfinished chart, and the way into Open Sky. */
 export function Home({ go }: { go: Go }) {
   const { kv, persistent, settings, setSettings } = useStore();
-  const [saved, setSaved] = useState<Game[]>([]);
-  const [stars, setStars] = useState<Star[] | null>(null);
+  // Start from the last-known data so the first frame already shows the Continue card (view transitions).
+  const [saved, setSaved] = useState<Game[]>(() => cachedHome()?.saved ?? []);
+  const [stars, setStars] = useState<Star[] | null>(() => cachedHome()?.stars ?? null);
   const [fresh, setFresh] = useState<string[]>([]);
 
   useEffect(() => {
-    void listSaved(kv).then(setSaved);
-    void listHistory(kv).then(history => {
+    void Promise.all([listSaved(kv), listHistory(kv)]).then(([savedNow, history]) => {
       const all = starsFromHistory(history);
+      setSaved(savedNow);
       setStars(all);
+      cacheHome({ saved: savedNow, stars: all });
       setFresh(newestWinIds(history, starsToAnimate(all.length, settings.lastSkyStarCount)));
       if (settings.lastSkyStarCount !== all.length) setSettings({ ...settings, lastSkyStarCount: all.length });
     });

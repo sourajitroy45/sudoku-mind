@@ -1,8 +1,9 @@
-.aurora { position: fixed; inset: -35%; z-index: 0; pointer-events: none; filter: blur(48px); opacity: 0.55; }
+.aurora { position: fixed; inset: -25%; z-index: 0; pointer-events: none; opacity: 0.4; }
+/* Soft-edged blobs from radial gradients: no blur filter, so nothing is re-blurred every frame. */
 .aurora-blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; will-change: transform; }
-.aurora-blob.a1 { width: 60%; height: 40%; left: 8%; top: 14%; background: var(--aurora-1); animation: drift-1 14s ease-in-out infinite alternate; }
-.aurora-blob.a2 { width: 55%; height: 36%; left: 40%; top: 30%; background: var(--aurora-2); animation: drift-2 18s ease-in-out infinite alternate; }
-.aurora-blob.a3 { width: 45%; height: 30%; left: 18%; top: 56%; background: var(--aurora-3); animation: drift-3 22s ease-in-out infinite alternate; }
+.aurora-blob.a1 { width: 75%; height: 55%; left: 0%; top: 8%; background: radial-gradient(closest-side, var(--aurora-1), transparent); animation: drift-1 14s ease-in-out infinite alternate; }
+.aurora-blob.a2 { width: 70%; height: 50%; left: 32%; top: 26%; background: radial-gradient(closest-side, var(--aurora-2), transparent); animation: drift-2 18s ease-in-out infinite alternate; }
+.aurora-blob.a3 { width: 60%; height: 45%; left: 10%; top: 52%; background: radial-gradient(closest-side, var(--aurora-3), transparent); animation: drift-3 22s ease-in-out infinite alternate; }
 @keyframes drift-1 { to { transform: translate(12%, -8%) scale(1.15); } }
 @keyframes drift-2 { to { transform: translate(-10%, 6%) scale(1.1); } }
 @keyframes drift-3 { to { transform: translate(8%, -10%) scale(1.2); } }

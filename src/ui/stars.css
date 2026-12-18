@@ -5,5 +5,6 @@
 .star-layer.l3 { animation-delay: -5.4s; animation-duration: 9s; }
 @keyframes layer-twinkle { 50% { opacity: 0.45; } }
 .star-layer.fresh { opacity: 0; animation: none; }
-.star-layer.fresh.on { animation: star-arrive 1200ms var(--spring) 300ms both; }
+/* Visible by default; the arrival animation fades it in, and with animations off it simply shows. */
+.star-layer.fresh.on { opacity: 1; animation: star-arrive 1200ms var(--spring) 300ms both; }
 @keyframes star-arrive { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }

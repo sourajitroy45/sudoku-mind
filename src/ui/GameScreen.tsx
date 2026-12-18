@@ -12,6 +12,7 @@ import { formatTime } from './format';
 import { NumberPad } from './NumberPad';
 import type { Go } from './route';
 import { Burst } from './Burst';
+import { cacheGame, cachedGame } from './screenCache';
 import { justStarted, nowClock, startGame } from './startGame';
 import { useStore } from './store';
 import './board.css';
@@ -21,7 +22,8 @@ const HINT: Message = { text: 'Tap a cell, then a symbol.', tone: 'dim' };
 
 export function GameScreen({ id, go }: { id: string; go: Go }) {
   const { kv, settings } = useStore();
-  const [game, setGame] = useState<Game | null>(null);
+  // The last-known copy renders the board on the first frame, so the Continue card can morph into it.
+  const [game, setGame] = useState<Game | null>(() => cachedGame(id) ?? null);
   const [message, setMessage] = useState<Message>(HINT);
   const [flash, setFlash] = useState<number[]>([]);
   const [armed, setArmed] = useState<number | null>(null);
@@ -34,7 +36,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   /** Opened while hidden: the first visible moment starts a new sitting. */
   const pendingSitting = useRef(false);
   const [, setTick] = useState(0);
-  const gameRef = useRef<Game | null>(null);
+  const gameRef = useRef<Game | null>(cachedGame(id) ?? null);
   const saves = useRef<Promise<void>>(Promise.resolve());
   const flashTimer = useRef<number | undefined>(undefined);
   const settingsRef = useRef(settings);
@@ -45,6 +47,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     if (!next || next === gameRef.current) return;
     gameRef.current = next;
     setGame(next);
+    cacheGame(next);
     // Saves run in order; a failure (after the store's own reopen-and-retry) shows NOT SAVED until one succeeds.
     saves.current = saves.current.then(() => saveGame(kv, next)).then(() => setSaveFailed(false), () => setSaveFailed(true));
   }, [kv]);
@@ -238,7 +241,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
         </section>
       ) : (
         <>
-          <p className={`msg ${message.tone}`} aria-live="polite">{message.text || ' '}</p>
+          <p className={`msg ${message.tone} ${message.text ? 'has-text' : ''}`} aria-live="polite">{message.text || ' '}</p>
           <NumberPad
             size={game.size}
             remaining={settings.showRemaining ? remaining(game) : null}

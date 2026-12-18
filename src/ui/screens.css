@@ -52,7 +52,7 @@
 .set-text { display: flex; flex-direction: column; gap: 4px; }
 .set-label { font-size: 15px; font-weight: 600; }
 .set-note { font-size: 12px; color: var(--text-2); }
-.set-warn { margin: 0; font-size: 13px; color: var(--danger); }
+.set-warn { margin: 0; font-size: 13px; color: var(--danger); padding: 8px 12px; border-radius: 12px; background: var(--glass-strong); }
 .switch { min-width: 64px; min-height: 44px; border-radius: 22px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.08);
   color: var(--text-2); font-family: var(--font-display); font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 240ms var(--spring); }
 .switch:active { transform: scale(0.95); transition-duration: 80ms; }

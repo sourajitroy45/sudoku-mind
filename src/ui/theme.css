@@ -8,12 +8,15 @@
   --entry: #5EF2DC;
   --danger: #FF6B8B;
   --text: #FFFFFF;
-  --text-2: rgba(255,255,255,0.68);
+  --text-2: rgba(255,255,255,0.8);
   --glass-fill: rgba(12,14,34,0.45);
   --glass-border: rgba(255,255,255,0.16);
+  /* Darker glass for surfaces that carry critical text (board, message chip, HUD chips, endings). */
+  --glass-strong: rgba(8,10,24,0.78);
+  /* Lighter gradient for text, so its violet end stays readable. */
+  --accent-text: linear-gradient(90deg, #B9A8FF, #5EF2DC);
   --glass-blur: blur(18px) saturate(150%);
   --glow-teal: rgba(24, 212, 193, 0.35);
-  --glow-violet: rgba(123, 92, 255, 0.55);
   --font-display: -apple-system, 'SF Pro Display', system-ui, sans-serif;
   --font-digits: ui-rounded, -apple-system, system-ui, sans-serif;
   /* A soft spring: quick rise, small overshoot, settle. */
@@ -76,7 +79,8 @@ html, body {
   border: 0; border-radius: 16px; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
-/* Screen transitions (View Transitions API, see motion.ts) */
+/* Screen transitions (View Transitions API, see motion.ts). Taps pass straight through the overlay. */
+::view-transition { pointer-events: none; }
 ::view-transition-old(root) { animation: vt-out 180ms ease-in both; }
 ::view-transition-new(root) { animation: vt-in 320ms var(--spring) both; }
 ::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: var(--spring); }
