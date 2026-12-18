@@ -17,6 +17,11 @@ export function registerSW(onUpdate: (apply: () => void) => void): void {
     if (reg.waiting && isUpdate()) offer(reg.waiting);
     else watch(reg.installing); // update may have been found before register() resolved
     reg.addEventListener('updatefound', () => watch(reg.installing));
+    // An installed iPhone app is usually resumed, not relaunched, so the browser's own check on page
+    // load rarely runs: look for a new version whenever the app comes back to the foreground.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void reg.update().catch(() => undefined);
+    });
   };
   // Called from a React effect, which may run after 'load' has already fired.
   if (document.readyState === 'complete') void start();
