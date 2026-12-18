@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { progress, timeSoFar, type Game } from '../game/game';
-import { newestWinIds, ringProgress, starsFromHistory, starsToAnimate, type Star } from '../game/sky';
+import { totalStarlight } from '../game/score';
+import { newestWinIds, starsFromHistory, starsToAnimate, type Star } from '../game/sky';
 import { listHistory, listSaved } from '../storage/repo';
-import { LEVEL_LABEL, SIZE_NAME, skyCountLine } from './copy';
+import { LEVEL_LABEL, SIZE_NAME, rankRing, skyCountLine } from './copy';
 import { formatTime } from './format';
 import type { Go } from './route';
 import { cacheHome, cachedHome } from './screenCache';
@@ -10,21 +11,30 @@ import { StarLayers } from './StarLayers';
 import { useStore } from './store';
 import './home.css';
 
-/** The Sky: a progress ring of relit stars, your unfinished chart, and the way into Open Sky. */
+/** The Sky: a rank ring of Starlight, your relit stars, your unfinished chart, and the way into Open Sky. */
 export function Home({ go }: { go: Go }) {
-  const { kv, persistent, settings, setSettings } = useStore();
+  const { kv, persistent, settings, setSettings, sound } = useStore();
   // Start from the last-known data so the first frame already shows the Continue card (view transitions).
   const [saved, setSaved] = useState<Game[]>(() => cachedHome()?.saved ?? []);
   const [stars, setStars] = useState<Star[] | null>(() => cachedHome()?.stars ?? null);
   const [fresh, setFresh] = useState<string[]>([]);
+  /** Starlight across finished games and charts in progress. */
+  const [total, setTotal] = useState<number | null>(() => cachedHome()?.total ?? null);
+  const starTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(starTimer.current), []);
 
   useEffect(() => {
     void Promise.all([listSaved(kv), listHistory(kv)]).then(([savedNow, history]) => {
       const all = starsFromHistory(history);
+      const sum = totalStarlight([...history, ...savedNow]);
       setSaved(savedNow);
       setStars(all);
-      cacheHome({ saved: savedNow, stars: all });
-      setFresh(newestWinIds(history, starsToAnimate(all.length, settings.lastSkyStarCount)));
+      setTotal(sum);
+      cacheHome({ saved: savedNow, stars: all, total: sum });
+      const freshIds = newestWinIds(history, starsToAnimate(all.length, settings.lastSkyStarCount));
+      setFresh(freshIds);
+      // A faint sparkle as new stars fade in (silent until audio is unlocked by a tap).
+      if (freshIds.length > 0) starTimer.current = window.setTimeout(() => sound.play('star'), 250);
       if (settings.lastSkyStarCount !== all.length) setSettings({ ...settings, lastSkyStarCount: all.length });
     });
     // Load once per visit; settings changes made here must not reload history.
@@ -33,7 +43,8 @@ export function Home({ go }: { go: Go }) {
 
   const latest = saved[0];
   const count = stars?.length ?? null;
-  const ring = ringProgress(count ?? 0);
+  const ring = rankRing(total ?? 0);
+  const loaded = count !== null && total !== null;
 
   return (
     <>
@@ -44,17 +55,17 @@ export function Home({ go }: { go: Go }) {
           <h1 className="title">Sudoku <span className="grad-text">Mind</span></h1>
         </header>
 
-        <section className="ring-wrap rise" aria-label={count === null ? 'Loading your sky' : skyCountLine(count)}>
-          <div className="ring" style={{ ['--fill' as string]: `${ring.fraction * 100}%` }}>
+        <section className="ring-wrap rise"
+          aria-label={loaded ? `${total.toLocaleString('en-US')} Starlight, ${ring.name}. ${ring.caption}. ${skyCountLine(count)}.` : 'Loading your sky'}>
+          <div className="ring" style={{ ['--fill' as string]: `${loaded ? ring.fraction * 100 : 0}%` }}>
             <div className="ring-orbit" aria-hidden="true"><span /></div>
-            <div className="ring-core">
-              <b>{count ?? ' '}</b>
-              <small>stars relit</small>
+            <div className="ring-core" aria-hidden="true">
+              <b className={(total ?? 0) >= 10000 ? 'long' : ''}>{loaded ? total.toLocaleString('en-US') : ' '}</b>
+              <small>{loaded ? ring.name : ' '}</small>
             </div>
           </div>
-          <p className="ring-caption">
-            {count === null ? ' ' : count === 0 ? skyCountLine(0) : `${ring.remaining} to ${ring.next}`}
-          </p>
+          <p className="ring-caption" aria-hidden="true">{loaded ? ring.caption : ' '}</p>
+          <p className="ring-stars" aria-hidden="true">{loaded ? `✦ ${skyCountLine(count)}` : ' '}</p>
         </section>
 
         <div className="home-actions">

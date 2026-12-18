@@ -6,7 +6,7 @@ import type { Star } from '../game/sky';
  * first frame. That lets a view transition morph the Continue card into the board (and back)
  * instead of into a loading screen. Storage stays the source of truth; screens refresh from it.
  */
-type HomeData = { saved: Game[]; stars: Star[] };
+type HomeData = { saved: Game[]; stars: Star[]; total?: number };
 
 const games = new Map<string, Game>();
 let home: HomeData | undefined;

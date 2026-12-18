@@ -32,12 +32,6 @@ export function starsFromHistory(history: Pick<Game, 'id' | 'status' | 'level'>[
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-/** The Sky's ring: progress toward the next multiple of ten stars (rank progress replaces it in 0.4). */
-export function ringProgress(count: number): { fraction: number; next: number; remaining: number } {
-  const next = (Math.floor(count / 10) + 1) * 10;
-  return { fraction: (count % 10) / 10, next, remaining: next - count };
-}
-
 /**
  * How many of the newest stars to animate in. `last` is the count when The Sky was last shown;
  * null means this is the first view (e.g. right after an upgrade), so nothing pops in.

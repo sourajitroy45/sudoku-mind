@@ -1,3 +1,4 @@
+import { rankFor } from '../game/score';
 import type { Level, Size } from '../engine/types';
 import type { GameStatus } from '../game/game';
 
@@ -33,6 +34,17 @@ export function skyCountLine(count: number | null): string {
   if (count === null) return '';
   if (count === 0) return 'Your first star is waiting';
   return `${count} star${count === 1 ? '' : 's'} relit`;
+}
+
+/** The Sky's ring: progress from the current rank to the next (full at Keeper). */
+export function rankRing(total: number): { name: string; fraction: number; caption: string } {
+  const r = rankFor(total);
+  if (!r.next) return { name: r.name, fraction: 1, caption: 'Keeper of the Observatory' };
+  return {
+    name: r.name,
+    fraction: (total - r.from) / (r.next.from - r.from),
+    caption: `${(r.next.from - total).toLocaleString('en-US')} to ${r.next.name}`,
+  };
 }
 
 /** Orrin's prologue, one card each. */

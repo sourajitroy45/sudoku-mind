@@ -1,4 +1,4 @@
-import { starsFromHistory, ringProgress, starsToAnimate, splitLayers, newestWinIds, ambientStars } from '../sky';
+import { starsFromHistory, starsToAnimate, splitLayers, newestWinIds, ambientStars } from '../sky';
 import { CONSTELLATIONS } from '../../content/constellations';
 const g = (id: string, status: string, level: string) => ({ id, status, level }) as never;
 
@@ -22,11 +22,6 @@ test('twelve well-formed constellations', () => {
   }
 });
 
-test('ring counts toward the next ten', () => {
-  expect(ringProgress(0)).toEqual({ fraction: 0, next: 10, remaining: 10 });
-  expect(ringProgress(42)).toEqual({ fraction: 0.2, next: 50, remaining: 8 });
-  expect(ringProgress(50)).toEqual({ fraction: 0, next: 60, remaining: 10 });
-});
 test('first view after upgrade animates no stars', () => {
   expect(starsToAnimate(42, null)).toBe(0);
   expect(starsToAnimate(42, 40)).toBe(2);

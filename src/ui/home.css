@@ -7,7 +7,7 @@
 .ring { position: relative; width: min(52vw, 220px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(from 210deg, var(--aurora-1), var(--aurora-2) var(--fill), rgba(255,255,255,0.1) var(--fill));
   box-shadow: 0 0 40px rgba(123, 92, 255, 0.25); }
-.ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: rgba(8, 10, 26, 0.95); }
+.ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #080A1A; }
 .ring-core { position: relative; text-align: center; }
 .ring-core b { display: block; font-size: clamp(40px, 13vw, 56px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; font-family: var(--font-digits); }
 .ring-core small { font-size: 13px; color: var(--text-2); }
@@ -15,7 +15,9 @@
 .ring-orbit span { position: absolute; top: -4px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
   background: #fff; box-shadow: 0 0 14px 5px rgba(159, 140, 255, 0.85); }
 @keyframes orbit { to { transform: rotate(360deg); } }
+.ring-core b.long { font-size: clamp(32px, 10vw, 44px); }
 .ring-caption { margin: 0; font-size: 14px; color: var(--text-2); }
+.ring-stars { margin: -4px 0 0; font-size: 13px; color: var(--text-2); }
 
 /* Actions */
 .home-actions { display: flex; flex-direction: column; gap: 10px; }

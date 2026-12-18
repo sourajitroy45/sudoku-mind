@@ -18,7 +18,8 @@ function Row({ label, note, children }: { label: string; note?: string; children
 }
 
 export function SettingsScreen({ go }: { go: Go }) {
-  const { settings, setSettings, persistent } = useStore();
+  const { settings, setSettings, persistent, sound } = useStore();
+  const volume = Math.round(settings.volume * 100);
   const toggle = (key: BoolKey, label: string, note?: string) => (
     <Row label={label} note={note}>
       <button className={`switch ${settings[key] ? 'on' : ''}`} role="switch" aria-checked={settings[key]} aria-label={label}
@@ -59,6 +60,21 @@ export function SettingsScreen({ go }: { go: Go }) {
       {toggle('autoClearNotes', 'Clear notes automatically')}
       {toggle('showRemaining', 'Show how many of each are left')}
       {choice('inputOrder', 'Input order', [['cellFirst', 'Cell, then number'], ['symbolFirst', 'Number, then cells']])}
+      <h2 className="pick-label">Hints and help</h2>
+      {toggle('hintsOn', 'Hints', 'A Hint key: Glimmer, then Lens, then Reveal. Each lowers that move\'s Starlight.')}
+      {toggle('autoFillNotes', 'Fill notes', 'A key that pencils every empty cell\'s candidates into its notes.')}
+      <h2 className="pick-label">Comfort</h2>
+      {toggle('largerText', 'Larger text')}
+      {toggle('keepAwake', 'Keep screen awake', 'While a game is open, where the browser allows it.')}
+      <h2 className="pick-label">Sound</h2>
+      {toggle('soundEffects', 'Sound effects')}
+      {toggle('music', 'Music', 'A slow, quiet ambient pad.')}
+      <Row label="Volume" note={`${volume}%`}>
+        <input type="range" className="volume" min={0} max={100} step={5} value={volume} aria-label="Volume"
+          style={{ ['--v' as string]: `${volume}%` }}
+          onChange={e => setSettings({ ...settings, volume: Number(e.target.value) / 100 })}
+          onPointerUp={() => sound.play('correct')} onKeyUp={() => sound.play('correct')} />
+      </Row>
       <h2 className="pick-label">The story</h2>
       <button className="btn ghost replay" onClick={() => go({ name: 'prologue' })}>Replay the prologue</button>
     </main>
