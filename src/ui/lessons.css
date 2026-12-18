@@ -1,0 +1,26 @@
+/* Learn walkthrough: the demo board, Orrin's card, then Next or the number keys for "your turn". */
+.learn { --slot-h: 124px; --key-h: 48px; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; max-width: 520px; margin: 0 auto; }
+@media (max-height: 700px) { .learn { --slot-h: 116px; --key-h: 46px; } }
+.learn-count { min-width: 44px; text-align: right; font-size: 13px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.learn-card { width: 100%; min-height: var(--slot-h); padding: 12px 14px; border-radius: 18px; display: flex; flex-direction: column; gap: 6px;
+  background: var(--glass-strong); animation: learn-in 360ms var(--spring) both; }
+@keyframes learn-in { from { opacity: 0; transform: translateY(10px); } }
+.learn-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.learn-title { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+  background: var(--accent-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.learn-dots { display: flex; gap: 5px; }
+.learn-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); transition: background 200ms ease, transform 200ms ease; }
+.learn-dots i.done { background: rgba(94, 242, 220, 0.5); }
+.learn-dots i.on { background: var(--entry); transform: scale(1.3); }
+.learn-text { margin: 0; font-size: 15px; line-height: 1.38; color: var(--text); }
+.learn-feedback { margin: 0; font-size: 14px; font-weight: 700; }
+.learn-feedback.good { color: var(--entry); }
+.learn-feedback.warn { color: #FFC56B; }
+
+.learn-nav { width: 100%; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.learn-nav .btn { min-height: var(--key-h); padding: 10px 16px; }
+.learn-digits { width: 100%; display: grid; gap: 8px; }
+.learn-digits .pad-key { min-height: var(--key-h); }
+.large-text .learn-text { font-size: 17px; }

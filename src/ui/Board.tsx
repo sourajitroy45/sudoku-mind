@@ -21,9 +21,13 @@ type Props = {
   /** A +N Starlight float over a cell; `key` restarts it. */
   float: { cell: number; text: string; key: number } | null;
   onSelect: (cell: number) => void;
+  /** Lessons: notes shown struck through (candidates a step removes). */
+  struck?: { cell: number; digit: number }[];
+  /** Lessons: when set, only these cells take taps; the rest are dimmed. */
+  only?: number[];
 };
 
-export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, twinkle, shake, showSolution, hintRegion, hintEvidence, float, onSelect }: Props) {
+export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, twinkle, shake, showSolution, hintRegion, hintEvidence, float, onSelect, struck, only }: Props) {
   const geo = geometry(game.size);
   const solution = showSolution ? parseGrid(game.solution) : null;
   const sel = game.selected;
@@ -31,6 +35,8 @@ export function Board({ game, wrong, flash, highlightPeers, highlightMatching, a
   const wrongSet = new Set(wrong);
   const regionSet = new Set(hintRegion), evidenceSet = new Set(hintEvidence);
   const hinting = regionSet.size > 0 || evidenceSet.size > 0;
+  const struckSet = new Set((struck ?? []).map(m => `${m.cell}:${m.digit}`));
+  const onlySet = only ? new Set(only) : null;
 
   return (
     <div className={`board size-${game.size}`} role="grid" aria-label="Sudoku board" style={{ ['--n' as string]: game.size }}>
@@ -51,15 +57,17 @@ export function Board({ game, wrong, flash, highlightPeers, highlightMatching, a
           (Math.floor(r / geo.boxRows) + Math.floor(c / geo.boxCols)) % 2 === 1 ? 'alt' : '',
           c > 0 && c % geo.boxCols === 0 ? 'bx' : '',
           r > 0 && r % geo.boxRows === 0 ? 'by' : '',
+          onlySet && !onlySet.has(i) ? 'off' : '',
         ].filter(Boolean).join(' ');
+        const off = onlySet !== null && !onlySet.has(i);
         const notes = !shown && game.notes[i];
         return (
-          <button key={i} className={cls} role="gridcell" onClick={() => onSelect(i)}
+          <button key={i} className={cls} role="gridcell" onClick={() => { if (!off) onSelect(i); }} aria-disabled={off || undefined}
             aria-label={`Row ${r + 1} column ${c + 1}${shown ? `, ${symbolOf(shown)}` : ', empty'}`}>
             {shown ? <span className="digit">{symbolOf(shown)}</span> : notes ? (
               <span className="notes" style={{ gridTemplateColumns: `repeat(${geo.boxCols}, 1fr)` }} aria-hidden="true">
                 {Array.from({ length: game.size }, (_, k) => (
-                  <span key={k}>{notes & (1 << (k + 1)) ? symbolOf(k + 1) : ''}</span>
+                  <span key={k} className={struckSet.has(`${i}:${k + 1}`) ? 'struck' : undefined}>{notes & (1 << (k + 1)) ? symbolOf(k + 1) : ''}</span>
                 ))}
               </span>
             ) : ''}

@@ -139,3 +139,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cell.shake, .cell.flash { background: rgba(255, 107, 139, 0.3); }
 }
+
+/* Lessons: notes a step removes, and cells outside "your turn". */
+.notes .struck { color: var(--danger); text-decoration: line-through; text-decoration-thickness: 2px; animation: strike-in 420ms ease both; }
+@keyframes strike-in { from { color: var(--text-2); text-decoration-color: transparent; } }
+.cell.off { opacity: 0.32; cursor: default; }

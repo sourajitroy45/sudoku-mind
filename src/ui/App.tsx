@@ -10,6 +10,7 @@ import { SavedGames } from './SavedGames';
 import { SettingsScreen } from './SettingsScreen';
 import { StoreProvider, useStore } from './store';
 import { UpdateToast } from './UpdateToast';
+import { Walkthrough } from './Walkthrough';
 import './screens.css';
 
 function Screen({ route, go }: { route: Route; go: Go }) {
@@ -23,6 +24,7 @@ function Screen({ route, go }: { route: Route; go: Go }) {
     case 'game': return <GameScreen key={route.id} id={route.id} go={go} />;
     case 'saved': return <SavedGames go={go} />;
     case 'settings': return <SettingsScreen go={go} />;
+    case 'learn': return <Walkthrough key={route.id} id={route.id} go={go} />;
     default: return <Home go={go} />;
   }
 }
