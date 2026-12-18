@@ -5,7 +5,7 @@ import {
   syncSettings, toggleNotesMode, undo, visibleWrongCells, type Game,
 } from '../game/game';
 import { currentHint, glimmerText, lensText, revealHint, revealLines, useHint as applyHint } from '../game/hints';
-import { answerLastLight, askLastLight, declineLastLight } from '../game/lastLight';
+import { answerLastLight, askLastLight, declineLastLight, resumeAfterLastLight } from '../game/lastLight';
 import { pickQuestion, type TriviaQuestion } from '../game/trivia';
 import { loadTrivia } from '../content/trivia';
 import { lessonById } from '../content/lessons';
@@ -497,7 +497,11 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
       {(llResult || lastLightView(game, pool).stage !== 'closed') && (
         <LastLight view={lastLightView(game, pool)} result={llResult}
           onChoose={onChooseSubject} onAnswer={onAnswerLastLight} onDecline={onDeclineLastLight}
-          onDone={() => { setLlResult(null); setMessage(QUIET); }} />
+          onDone={() => {
+            setLlResult(null); setMessage(QUIET);
+            const g = gameRef.current;
+            if (g) commit(resumeAfterLastLight(g, nowClock()));
+          }} />
       )}
       {litMoment && (
         <ConstellationLit n={litMoment.n} name={litMoment.name} suggestion={litMoment.suggestion} onClose={() => setLitMoment(null)} />

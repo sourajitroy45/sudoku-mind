@@ -12,13 +12,13 @@ export function askLastLight(g: Game, category: string, questionId: string, cloc
     { triviaCategory: category, questionId }, clock);
 }
 
-/** Right: one life returns and the clock runs again. Wrong: the game is lost. */
+/** Right: one life returns (the clock restarts once the player is back at the chart). Wrong: the game is lost. */
 export function answerLastLight(g: Game, correct: boolean, clock: Clock): Game {
   const ll = g.lastLight;
   if (g.status !== 'playing' || ll?.stage !== 'asking') return g;
   const asked = { triviaCategory: ll.category, questionId: ll.questionId };
   if (correct) {
-    return withEvent({ ...g, livesLeft: 1, revived: true, lastLight: { stage: 'done' }, runningSince: clock.now }, 'Life Restored', asked, clock);
+    return withEvent({ ...g, livesLeft: 1, revived: true, lastLight: { stage: 'done' } }, 'Life Restored', asked, clock);
   }
   const failed = withEvent({ ...g, lastLight: { stage: 'done' } }, 'Revival Failed', { ...asked, answered: true }, clock);
   return finish(failed, 'lost', 'Game Lost', clock);
@@ -31,4 +31,10 @@ export function declineLastLight(g: Game, clock: Clock): Game {
   const asked = ll.stage === 'asking' ? { triviaCategory: ll.category, questionId: ll.questionId } : {};
   const failed = withEvent({ ...g, lastLight: { stage: 'done' } }, 'Revival Failed', { ...asked, answered: false }, clock);
   return finish(failed, 'lost', 'Game Lost', clock);
+}
+
+/** Back at the chart after a life returned: the clock runs again (no event; Life Restored marks the moment). */
+export function resumeAfterLastLight(g: Game, clock: Clock): Game {
+  if (g.status !== 'playing' || g.lastLight?.stage !== 'done' || g.runningSince !== null) return g;
+  return { ...g, runningSince: clock.now };
 }

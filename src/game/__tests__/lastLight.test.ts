@@ -1,6 +1,6 @@
 import { autoFillNotes, elapsed, enterSymbol, erase, openGame, resume, selectCell, undo, type Game } from '../game';
 import { useHint } from '../hints';
-import { answerLastLight, askLastLight, declineLastLight, lastLightOpen } from '../lastLight';
+import { answerLastLight, askLastLight, declineLastLight, lastLightOpen, resumeAfterLastLight } from '../lastLight';
 import { clock, start, acts } from './helpers';
 
 /** A lives-on game (cells 0–2 empty; solution digits 1, 2, 3) after three wrong entries in cell 0. */
@@ -33,13 +33,17 @@ test('asking records the question', () => {
   expect(g.lastLight).toEqual({ stage: 'asking', category: 'Cricket', questionId: 'cr-03' });
   expect(g.events.at(-1)).toMatchObject({ activity: 'Revival Question Shown', attrs: { triviaCategory: 'Cricket', questionId: 'cr-03' } });
 });
-test('a right answer restores one life and restarts the clock', () => {
-  const c = clock();
-  const g = answerLastLight(askLastLight(outOfLives(), 'Cricket', 'cr-03', clock()), true, c);
+test('a right answer restores one life; the clock restarts when the player is back at the chart', () => {
+  const g = answerLastLight(askLastLight(outOfLives(), 'Cricket', 'cr-03', clock()), true, clock());
   expect(g.livesLeft).toBe(1);
   expect(g.revived).toBe(true);
   expect(g.lastLight).toEqual({ stage: 'done' });
-  expect(g.runningSince).toBe(c.now);
+  expect(g.runningSince).toBeNull();          // the result is still on screen
+  const c = clock();
+  const back = resumeAfterLastLight(g, c);
+  expect(back.runningSince).toBe(c.now);
+  expect(back.events).toBe(g.events);
+  expect(resumeAfterLastLight(back, clock())).toBe(back);
   expect(g.events.at(-1)).toMatchObject({ activity: 'Life Restored', attrs: { triviaCategory: 'Cricket', questionId: 'cr-03', livesLeft: 1 } });
   expect(enterSymbol(selectCell(g, 0, clock()), 1, clock()).result.kind).toBe('correct');
 });
