@@ -6,7 +6,8 @@ import { modeId } from '../game/modes';
 import { pickPuzzle } from '../game/pick';
 import { gameSettingsOf, type Settings } from '../game/settings';
 import type { KV } from '../storage/kv';
-import { markPlayed, playedIds, resetPlayed, saveGame } from '../storage/repo';
+import { listHistory, markPlayed, playedIds, resetPlayed, saveGame } from '../storage/repo';
+import { litLessons } from '../game/lessons';
 import { cacheGame } from './screenCache';
 
 /** Ids of games created this session, so the game screen doesn't count their first open as a new sitting. */
@@ -33,11 +34,13 @@ export async function startGame(kv: KV, settings: Settings, size: Size, level: L
 export async function startLessonGame(kv: KV, settings: Settings, lessonId: string, part: LessonPart, index: number): Promise<Game> {
   const data = (await loadLessonData())[lessonId];
   if (!data) throw new Error(`No lesson ${lessonId}`);
+  // Only the first lighting pays the lesson bonus and earns the lit moment.
+  const firstLight = part === 'trial' && !litLessons(await listHistory(kv)).has(lessonId);
   const record = part === 'trial' ? data.trial : data.practice[index];
   const clock = nowClock();
   const game = newGame(record, {
     id: newGameId(clock, Math.random), livesOn: false, settings: gameSettingsOf(settings), appVersion: __APP_VERSION__,
-    lesson: { id: lessonId, part, index: part === 'trial' ? 0 : index },
+    lesson: part === 'trial' ? { id: lessonId, part, index: 0, firstLight } : { id: lessonId, part, index },
   }, clock);
   await saveGame(kv, game);
   justStarted.add(game.id);

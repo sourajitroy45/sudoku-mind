@@ -37,7 +37,11 @@ export type LastLight =
 
 export type LessonPart = 'practice' | 'trial';
 /** Which lesson chart a game is: its lesson, part and chart index in that lesson's data. */
-export type LessonRef = { id: string; part: LessonPart; index: number };
+export type LessonRef = {
+  id: string; part: LessonPart; index: number;
+  /** A trial started before its constellation was lit: winning it lights it and pays the lesson bonus. */
+  firstLight?: boolean;
+};
 
 /** Plain JSON: stored as-is. Each game keeps its own puzzle and solution. */
 export type Game = {
@@ -237,7 +241,7 @@ function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: bo
       ...(revealed ? { revealed: true, hintTier: 'reveal' as const } : {}),
     }, clock);
     if (isComplete(game)) {
-      const bonus = winBonus(game.level, (game.hintsUsed ?? 0) === 0, game.mistakes === 0) + (game.lesson?.part === 'trial' ? LESSON_BONUS : 0);
+      const bonus = winBonus(game.level, (game.hintsUsed ?? 0) === 0, game.mistakes === 0) + (game.lesson?.part === 'trial' && game.lesson.firstLight ? LESSON_BONUS : 0);
       game = finish({ ...game, starlight: (game.starlight ?? 0) + bonus }, 'won', 'Game Won', clock, { starlight: bonus });
     }
     return { game, result: { kind: 'correct' } };

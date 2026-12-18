@@ -165,7 +165,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     wasPlaying.current = status === 'playing';
     if (was !== true || status === 'playing') return;
     const lesson = g.lesson ? lessonById(g.lesson.id) : undefined;
-    if (status === 'won' && lesson && g.lesson?.part === 'trial') {
+    if (status === 'won' && lesson && g.lesson?.part === 'trial' && g.lesson.firstLight) {
       void listHistory(kv).catch(() => [] as Game[]).then(history => {
         const before = litLessons(history.filter(h => h.id !== g.id));
         const after = new Set([...before, lesson.id]);
@@ -395,7 +395,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const isLesson = game.mode === 'lesson' && !!lesson && !!game.lesson;
   const baseEnding = playing ? null : endingOf(game.status as Exclude<typeof game.status, 'playing'>);
   const ending = baseEnding && isLesson && game.status === 'won'
-    ? { ...baseEnding, line: game.lesson!.part === 'trial' ? litLine(lesson!.name) : 'Chart proven.' }
+    ? { ...baseEnding, line: game.lesson!.part === 'practice' ? 'Chart proven.' : game.lesson!.firstLight ? litLine(lesson!.name) : 'Trial proven.' }
     : baseEnding;
   /** Lesson charts always have hints; the notes lesson always has Fill notes. */
   const hintsOn = settings.hintsOn || isLesson;
