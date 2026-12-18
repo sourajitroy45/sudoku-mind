@@ -17,6 +17,22 @@ no tracking: everything stays on your device.
 
 When a new version is published, a button reading **A new sky is ready · Tap** appears. Tap it to reload into the new version.
 
+## What's in v0.5 — Constellations and Last Light
+
+- **Constellations**: Orrin's twelve lessons, one per technique, from the rules and Full House through
+  hidden singles, naked singles and notes to pairs, pointing, box/line reduction, triples and the X-Wing.
+  Find them on The Sky's **Constellations** tile. Each lesson has three parts:
+  - **Learn**: Orrin walks through the technique on a real board, lighting the cells that prove it and
+    striking out the notes it clears, then you make the move yourself.
+  - **Practice**: four charts that need exactly that technique (hints always on), then **Practice more**
+    for as long as you like.
+  - **Trial**: the guardian chart, with Reveal closed. Prove it and the constellation lights up (+250
+    Starlight), its outline appears on The Sky, and Orrin suggests the Open Sky level you're ready for.
+  Lesson charts can't be lost, and they stay out of Continue and Saved Charts; resume them from their lesson.
+- **Last Light**: with lives on, losing your last life no longer ends the chart at once. Pick a subject
+  (Tech, Business, Stand-up Comedy, The Office (US), Cricket or Geography) and answer one question: get it
+  right and a life returns. Once per chart. 120 checked questions, never repeated until a subject runs out.
+
 ## What's in v0.4.1 — Sound on iPhone
 
 - Sound now plays on iPhone. Web sounds were muted while the iPhone was on silent; a new setting,
@@ -47,8 +63,7 @@ When a new version is published, a button reading **A new sky is ready · Tap** 
 
 | Version | What it adds |
 |---|---|
-| 0.5 | Constellations: Orrin's 12 technique lessons, each with a walkthrough, practice charts and a trial; Last Light: a trivia question that wins back a life when you run out |
-| 0.6 | Comets (trivia breathers mid-game), the Archive (trivia rounds and collected cards), Instrument drills |
+| 0.6 | Comets (trivia breathers mid-game), the Archive (trivia rounds and collected cards, about 240 questions), Instrument drills |
 | 0.7 | The Logbook (stats and history), backup and restore, observation-log (XES) export for SAP Signavio |
 | 0.8 | Tonight's Sky (daily) and streak, skies and sound packs |
 | 0.9 | Galaxy charts (12×12) with zoom |
