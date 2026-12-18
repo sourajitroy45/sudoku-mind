@@ -1,17 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { digitOf } from '../engine/geometry';
 import {
-  START_LIVES, elapsed, enterSymbol, erase, giveUp, openGame, pause, remaining, resume, selectCell,
+  START_LIVES, autoFillNotes, elapsed, enterSymbol, erase, giveUp, openGame, pause, remaining, resume, selectCell,
   syncSettings, toggleNotesMode, undo, visibleWrongCells, type Game,
 } from '../game/game';
+import { currentHint, glimmerText, lensText, revealHint, revealLines, useHint as applyHint } from '../game/hints';
+import { rankFor, rankUpToShow, totalStarlight } from '../game/score';
 import { gameSettingsOf } from '../game/settings';
-import { getGame, saveGame } from '../storage/repo';
+import { getGame, listHistory, saveGame } from '../storage/repo';
 import { Board } from './Board';
 import { LOAD_ERROR, ending as endingOf, modeLabel } from './copy';
 import { formatTime } from './format';
 import { NumberPad } from './NumberPad';
 import type { Go } from './route';
 import { Burst } from './Burst';
+import { HintPanel, RevealSheet } from './HintPanel';
+import { feedbackShown, hintHighlight, lastGain, nextTier, streakGlow } from './hintView';
+import { LevelUp } from './LevelUp';
 import { cacheGame, cachedGame } from './screenCache';
 import { justStarted, nowClock, startGame } from './startGame';
 import { useStore } from './store';
@@ -19,9 +24,17 @@ import './board.css';
 
 type Message = { text: string; tone: 'dim' | 'danger' | 'warn' };
 const HINT: Message = { text: 'Tap a cell, then a symbol.', tone: 'dim' };
+const QUIET: Message = { text: '', tone: 'dim' };
+type Float = { cell: number; text: string; key: number };
+
+/** Total Starlight across finished games, counting `g` once (it may or may not be in history yet). */
+async function totalWith(kv: Parameters<typeof listHistory>[0], g: Game): Promise<number> {
+  const history = await listHistory(kv).catch(() => [] as Game[]);
+  return totalStarlight(history.filter(h => h.id !== g.id)) + (g.starlight ?? 0);
+}
 
 export function GameScreen({ id, go }: { id: string; go: Go }) {
-  const { kv, settings } = useStore();
+  const { kv, settings, setSettings, sound } = useStore();
   // The last-known copy renders the board on the first frame, so the Continue card can morph into it.
   const [game, setGame] = useState<Game | null>(() => cachedGame(id) ?? null);
   const [message, setMessage] = useState<Message>(HINT);
@@ -33,6 +46,15 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const [twinkle, setTwinkle] = useState<number | null>(null);
   const [shake, setShake] = useState<number | null>(null);
   const [loadError, setLoadError] = useState(false);
+  /** The Glimmer/Lens card is showing; its board highlights clear on the next board tap. */
+  const [hintOpen, setHintOpen] = useState(false);
+  const [hintLit, setHintLit] = useState(false);
+  const [reveal, setReveal] = useState<string[] | null>(null);
+  const [float, setFloat] = useState<Float | null>(null);
+  const [levelUp, setLevelUp] = useState<string | null>(null);
+  const floatTimer = useRef<number | undefined>(undefined);
+  const levelTimer = useRef<number | undefined>(undefined);
+  const wasPlaying = useRef<boolean | null>(null);
   /** Opened while hidden: the first visible moment starts a new sitting. */
   const pendingSitting = useRef(false);
   const [, setTick] = useState(0);
@@ -66,6 +88,13 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
       loaded = openGame(loaded, { fresh, hidden: document.hidden }, nowClock());
       pendingSitting.current = !fresh && document.hidden && g.status === 'playing';
       commit(loaded);
+      // The first time ranks exist, the current rank is stored silently: only ranks earned from now on are celebrated.
+      if (settingsRef.current.lastRankShown === null) {
+        void totalWith(kv, g).then(total => {
+          const s = settingsRef.current;
+          if (live && s.lastRankShown === null) setSettings({ ...s, lastRankShown: rankFor(total).name });
+        });
+      }
     });
     return () => {
       live = false;
@@ -104,13 +133,63 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     return () => window.clearInterval(t);
   }, [game?.status, settings.showTimer]);
 
-  useEffect(() => () => window.clearTimeout(flashTimer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(flashTimer.current); window.clearTimeout(floatTimer.current); window.clearTimeout(levelTimer.current);
+  }, []);
+
+  // A game that ends while open may cross a rank: celebrate the highest new one, once.
+  const status = game?.status;
+  useEffect(() => {
+    const g = gameRef.current;
+    if (!g || !status) return;
+    const was = wasPlaying.current;
+    wasPlaying.current = status === 'playing';
+    if (was !== true || status === 'playing') return;
+    void totalWith(kv, g).then(total => {
+      const rank = rankUpToShow(total, settingsRef.current.lastRankShown);
+      if (rank) levelTimer.current = window.setTimeout(() => { setLevelUp(rank); sound.play('levelUp'); }, 1100);
+    });
+  }, [status, kv, sound]);
+
+  // Keep the screen awake while a game is open and visible (where supported).
+  const playingNow = status === 'playing';
+  useEffect(() => {
+    if (!settings.keepAwake || !playingNow) return;
+    type Lock = { release(): Promise<void> };
+    const wl = (navigator as unknown as { wakeLock?: { request(type: 'screen'): Promise<Lock> } }).wakeLock;
+    if (!wl) return;
+    let lock: Lock | null = null, live = true;
+    const drop = () => { const l = lock; lock = null; if (l) void l.release().catch(() => undefined); };
+    const acquire = () => {
+      if (document.hidden || lock) return;
+      wl.request('screen').then(l => { if (live && !document.hidden) lock = l; else void l.release().catch(() => undefined); }, () => undefined);
+    };
+    const onVis = () => (document.hidden ? drop() : acquire());
+    acquire();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { live = false; document.removeEventListener('visibilitychange', onVis); drop(); };
+  }, [settings.keepAwake, playingNow]);
 
   const enter = useCallback((g: Game, d: number) => {
     const { game: next, result } = enterSymbol(g, d, nowClock());
     commit(next);
     const cell = next.selected!;
     const visible = visibleWrongCells(next).includes(cell);
+    const shown = feedbackShown(next);
+    if (result.kind === 'note' || result.kind === 'ignored') { sound.play('tap'); return; }
+    setHintOpen(false);   // any placed number ends this move's hint
+    if (result.kind === 'correct') {
+      const streakUp = streakGlow(next.streak ?? 0) > streakGlow(g.streak ?? 0);
+      sound.play(next.status === 'won' ? 'win' : !shown ? 'tap' : streakUp ? 'streak' : 'correct');
+      const gain = lastGain(next);
+      if (shown && gain > 0) {
+        setFloat({ cell, text: `+${gain}`, key: Date.now() });
+        window.clearTimeout(floatTimer.current);
+        floatTimer.current = window.setTimeout(() => setFloat(null), 620);
+      }
+    } else {
+      sound.play(visible ? 'conflict' : 'tap');
+    }
     if (result.kind === 'conflict' && visible) {
       setMessage({ text: result.message, tone: 'danger' });
       setFlash([...result.cells, cell]);
@@ -120,17 +199,20 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     } else if (result.kind === 'unproven' && visible) {
       setMessage({ text: result.message, tone: 'warn' });
     } else if (result.kind === 'correct') {
-      setMessage({ text: '', tone: 'dim' });
-      setTwinkle(cell);
-      window.setTimeout(() => setTwinkle(t => (t === cell ? null : t)), 400);
-    } else if (result.kind === 'conflict' || result.kind === 'unproven') {
-      setMessage({ text: '', tone: 'dim' });
+      setMessage(QUIET);
+      if (shown) {
+        setTwinkle(cell);
+        window.setTimeout(() => setTwinkle(t => (t === cell ? null : t)), 400);
+      }
+    } else {
+      setMessage(QUIET);
     }
-  }, [commit]);
+  }, [commit, sound]);
 
   const onSelect = useCallback((cell: number) => {
     const g = gameRef.current;
     if (!g) return;
+    setHintLit(false);   // the hint's highlights give way to the normal ones on the next board tap
     const selected = selectCell(g, cell, nowClock());
     if (g.settings.inputOrder === 'symbolFirst' && armed !== null) enter(selected, armed);
     else commit(selected);
@@ -139,17 +221,42 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const onSymbol = useCallback((d: number) => {
     const g = gameRef.current;
     if (!g) return;
-    if (g.settings.inputOrder === 'symbolFirst') setArmed(a => (a === d ? null : d));
+    if (g.settings.inputOrder === 'symbolFirst') { sound.play('tap'); setArmed(a => (a === d ? null : d)); }
     else enter(g, d);
-  }, [enter]);
+  }, [enter, sound]);
 
   const act = useCallback((f: (g: Game) => Game) => {
     const g = gameRef.current;
-    if (g) { commit(f(g)); setMessage({ text: '', tone: 'dim' }); }
-  }, [commit]);
+    if (g) { sound.play('tap'); commit(f(g)); setMessage(QUIET); }
+  }, [commit, sound]);
   const onErase = useCallback(() => act(g => erase(g, nowClock())), [act]);
   const onUndo = useCallback(() => act(g => undo(g, nowClock())), [act]);
   const onNotes = useCallback(() => act(toggleNotesMode), [act]);
+  const onFill = useCallback(() => act(g => autoFillNotes(g, nowClock())), [act]);
+
+  /** Each tap goes one tier further: Glimmer, then Lens, then Reveal. A tier already used is shown again first. */
+  const onHint = useCallback(() => {
+    const g = gameRef.current;
+    if (!g) return;
+    const chain = currentHint(g);
+    if (!chain) return;
+    sound.play('hint');
+    setMessage(QUIET);
+    if (!hintOpen && (g.pendingHint === 'glimmer' || g.pendingHint === 'lens')) { setHintOpen(true); setHintLit(true); return; }
+    const tier = nextTier(g.pendingHint);
+    if (tier === 'reveal') {
+      const lines = revealLines(chain, g.size);
+      const next = revealHint(g, nowClock());
+      commit(next);
+      setHintOpen(false);
+      setReveal(lines);
+      if (next.status === 'won') sound.play('win');
+      return;
+    }
+    commit(applyHint(g, tier, nowClock()));
+    setHintOpen(true);
+    setHintLit(true);
+  }, [commit, hintOpen, sound]);
 
   // Desktop keyboard: symbols, Backspace/Delete, N for notes, Ctrl/Cmd+Z, arrows.
   useEffect(() => {
@@ -193,12 +300,21 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     }
   };
 
+  const grid = game?.grid, solution = game?.solution;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const chain = useMemo(() => (gameRef.current ? currentHint(gameRef.current) : null), [grid, solution, status]);
+
   if (!game) return <main className="screen center"><p className="title-serif loading">Opening the chart…</p></main>;
 
   const playing = game.status === 'playing';
   const ending = playing ? null : endingOf(game.status as Exclude<typeof game.status, 'playing'>);
   const hearts = game.livesOn ? '♥'.repeat(game.livesLeft) + '♡'.repeat(Math.max(0, START_LIVES - game.livesLeft)) : '';
   const padRows = (game.size === 6 ? 1 : 2) + 1;
+  const shown = feedbackShown(game);
+  const streak = game.streak ?? 0;
+  const hintTier = settings.hintsOn && hintOpen && chain && (game.pendingHint === 'glimmer' || game.pendingHint === 'lens') ? game.pendingHint : null;
+  const lit = hintTier && hintLit && chain ? hintHighlight(chain, hintTier, game.size) : null;
+  const starlight = game.starlight ?? 0;
 
   return (
     <>
@@ -208,6 +324,9 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
         <span className="hud-title">{modeLabel(game.size, game.level)}</span>
         <span className="hud-right">
           {saveFailed && <span className="save-warn" role="status">Not saved</span>}
+          {playing && shown && streak >= 3 && (
+            <span key={streakGlow(streak)} className={`glass chip streak glow-${streakGlow(streak)}`} aria-label={`Streak of ${streak}`}>✦×{streak}</span>
+          )}
           {hearts && <span className="glass chip hearts" aria-label={`${game.livesLeft} lives left`}>{hearts}</span>}
           {settings.showTimer && <span className="glass chip timer">{formatTime(elapsed(game, Date.now()))}</span>}
           {playing && <button className="glass hud-menu" onClick={() => setConfirmGiveUp(true)} aria-label="Give up">⋯</button>}
@@ -224,6 +343,9 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
         twinkle={twinkle}
         shake={shake}
         showSolution={!playing && game.status !== 'won'}
+        hintRegion={lit?.region ?? []}
+        hintEvidence={lit?.evidence ?? []}
+        float={float}
         onSelect={onSelect}
       />
 
@@ -232,6 +354,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
           {game.status === 'won' && <Burst />}
           {game.status === 'won' && <span className="star-rise" aria-hidden="true">✦</span>}
           <p className={`ending-title ${ending.tone}`}>{ending.line}</p>
+          {(game.status === 'won' || starlight > 0) && <p className="ending-starlight">+{starlight} Starlight</p>}
           <p className="dim ending-stats">{formatTime(game.elapsedMs)} · {game.mistakes} mistake{game.mistakes === 1 ? '' : 's'}</p>
           {loadError && <p className="load-error" role="alert">{LOAD_ERROR}</p>}
           <div className="ending-actions">
@@ -241,7 +364,11 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
         </section>
       ) : (
         <>
-          <p className={`msg ${message.tone} ${message.text ? 'has-text' : ''}`} aria-live="polite">{message.text || ' '}</p>
+          <div className="msg-slot">
+            {hintTier && chain
+              ? <HintPanel tier={hintTier} text={hintTier === 'glimmer' ? glimmerText(chain, game.size) : lensText(chain, game.size)} />
+              : <p className={`msg ${message.tone} ${message.text ? 'has-text' : ''}`} aria-live="polite">{message.text || ' '}</p>}
+          </div>
           <NumberPad
             size={game.size}
             remaining={settings.showRemaining ? remaining(game) : null}
@@ -251,8 +378,16 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
             onNotes={onNotes}
             onErase={onErase}
             onUndo={onUndo}
+            hint={settings.hintsOn ? { used: game.pendingHint === 'lens' ? 2 : game.pendingHint === 'glimmer' ? 1 : 0, disabled: !chain } : null}
+            onHint={onHint}
+            onFill={settings.autoFillNotes ? onFill : null}
           />
         </>
+      )}
+
+      {reveal && <RevealSheet lines={reveal} onClose={() => setReveal(null)} />}
+      {levelUp && (
+        <LevelUp rank={levelUp} onClose={() => { setLevelUp(null); setSettings({ ...settingsRef.current, lastRankShown: levelUp }); }} />
       )}
 
       {confirmGiveUp && (

@@ -15,7 +15,9 @@ export function runTransition(update: () => void, env: { doc?: Document; reduced
   const doc = env.doc ?? (typeof document === 'undefined' ? undefined : document);
   const reduced = env.reduced ?? prefersReduced();
   if (doc && canTransition(doc as TransitionDoc, reduced)) {
-    (doc as Document & { startViewTransition(cb: () => void): unknown }).startViewTransition(update);
+    const t = (doc as Document & { startViewTransition(cb: () => void): { ready?: Promise<void> } }).startViewTransition(update);
+    // A transition the browser skips (page hidden, another navigation) rejects `ready`; the update still ran.
+    t?.ready?.catch(() => undefined);
   } else {
     update();
   }

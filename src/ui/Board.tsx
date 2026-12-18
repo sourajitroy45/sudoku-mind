@@ -15,28 +15,35 @@ type Props = {
   /** A cell whose entry broke a rule: shakes briefly. */
   shake: number | null;
   showSolution: boolean;
+  /** Cells a hint lights (they replace the peer highlight while shown). */
+  hintRegion: number[];
+  hintEvidence: number[];
+  /** A +N Starlight float over a cell; `key` restarts it. */
+  float: { cell: number; text: string; key: number } | null;
   onSelect: (cell: number) => void;
 };
 
-export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, twinkle, shake, showSolution, onSelect }: Props) {
+export function Board({ game, wrong, flash, highlightPeers, highlightMatching, armed, twinkle, shake, showSolution, hintRegion, hintEvidence, float, onSelect }: Props) {
   const geo = geometry(game.size);
   const solution = showSolution ? parseGrid(game.solution) : null;
   const sel = game.selected;
   const matchDigit = sel !== null && game.grid[sel] ? game.grid[sel] : armed ?? 0;
   const wrongSet = new Set(wrong);
+  const regionSet = new Set(hintRegion), evidenceSet = new Set(hintEvidence);
+  const hinting = regionSet.size > 0 || evidenceSet.size > 0;
 
   return (
     <div className={`board size-${game.size}`} role="grid" aria-label="Sudoku board" style={{ ['--n' as string]: game.size }}>
       {game.grid.map((v, i) => {
         const r = geo.rowOf(i), c = geo.colOf(i);
-        const peer = highlightPeers && sel !== null && i !== sel &&
+        const peer = !hinting && highlightPeers && sel !== null && i !== sel &&
           (r === geo.rowOf(sel) || c === geo.colOf(sel) || geo.boxOf(i) === geo.boxOf(sel));
         const revealed = solution && (v === 0 || wrongSet.has(i)) ? solution[i] : 0;
         const shown = revealed || v;
         const cls = [
           'cell',
           isGiven(game, i) ? 'given' : revealed ? 'revealed' : wrongSet.has(i) ? 'wrong' : v ? 'entry' : '',
-          i === sel ? 'sel' : peer ? 'peer' : '',
+          i === sel ? 'sel' : evidenceSet.has(i) ? 'hint-evidence' : regionSet.has(i) ? 'hint-region' : peer ? 'peer' : '',
           highlightMatching && matchDigit !== 0 && shown === matchDigit ? 'match' : '',
           flash.includes(i) ? 'flash' : '',
           twinkle === i ? 'spark' : '',
@@ -56,6 +63,7 @@ export function Board({ game, wrong, flash, highlightPeers, highlightMatching, a
                 ))}
               </span>
             ) : ''}
+            {float?.cell === i && <span key={float.key} className="float" aria-hidden="true">{float.text}</span>}
           </button>
         );
       })}
