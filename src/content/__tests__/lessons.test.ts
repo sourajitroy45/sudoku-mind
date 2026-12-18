@@ -1,7 +1,7 @@
 import data from '../lessons.json';
 import { LESSONS, type LessonData } from '../lessons';
 import { geometry } from '../../engine/geometry';
-import { parseGrid } from '../../engine/grid';
+import { computeCandidates, parseGrid } from '../../engine/grid';
 import { applyStep, humanSolve } from '../../engine/solver';
 import { TECHNIQUES, TECHNIQUE_ORDER } from '../../engine/techniques';
 import type { SolverState, TechniqueId } from '../../engine/types';
@@ -45,4 +45,14 @@ test("every demo shows the lesson's technique and ends in a placement", () => {
 });
 test('the trident shows both triples', () => {
   expect(all.trident.demos.map(d => d.steps[0].technique).sort()).toEqual(['hiddenTriple', 'nakedTriple']);
+});
+test("elimination demos show the board's own candidates, so every note can be checked by eye", () => {
+  for (const id of ['twins', 'pointer', 'anchor', 'hiddenTwins', 'trident', 'wings']) {
+    const d = all[id];
+    for (const demo of [...d.demos, d.turn]) {
+      const grid = parseGrid(demo.grid), fresh = computeCandidates(grid);
+      const mismatched = demo.notes.filter((m, i) => grid[i] === 0 && m !== fresh[i]).length;
+      expect([id, demo.steps[0].technique, mismatched]).toEqual([id, demo.steps[0].technique, 0]);
+    }
+  }
 });

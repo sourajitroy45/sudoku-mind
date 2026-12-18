@@ -40,30 +40,50 @@ function generator(key: string) {
 const toDemo = (size: Size, s: SolverState, steps: Step[]): Demo =>
   ({ size, grid: gridToString(s.grid), notes: s.cands.map((m, i) => (s.grid[i] ? 0 : m)), steps });
 
+type Found = { demo: Demo; fresh: boolean; score: number };
+
 /**
- * Every teachable position for `tech` along a simplest-first solve, best first. A placing technique
- * is its own move; an eliminating one must unlock a placement at once (none existed before it,
- * since placing techniques are tried first). Best: the placement lands in a cell the step cleared.
+ * Every teachable position for `tech` along a simplest-first solve, best first.
+ * A placing technique is its own move. An eliminating one must unlock a placement at once.
+ * Best of all is a position read from the board alone: on the grid's own candidates (what Fill notes
+ * shows), this technique is the very first step, so every note on the demo board can be checked by eye
+ * and the placement it unlocks didn't exist before it. Positions on the solver's built-up candidates
+ * (which hide notes removed by earlier steps) are a fallback.
  */
-function positions(puzzle: Grid, size: Size, allowed: TechniqueId[], tech: TechniqueId): Demo[] {
-  const found: { demo: Demo; score: number }[] = [];
+function positions(puzzle: Grid, size: Size, allowed: TechniqueId[], tech: TechniqueId): Found[] {
+  const placing = PLACING.filter(t => allowed.includes(t));
+  const found: Found[] = [];
+  const looked = new Set<string>();
   let s = initState(puzzle);
   for (let k = 0; k < 1000 && s.grid.some(v => v === 0); k++) {
     const step = findStep(s, allowed);
     if (!step) break;
-    if (step.technique === tech) {
-      if (step.placement) found.push({ demo: toDemo(size, s, [step]), score: 0 });
-      else {
-        const place = findStep(applyStep(s, step), PLACING.filter(t => allowed.includes(t)));
+    if (step.technique === tech && step.placement) found.push({ demo: toDemo(size, s, [step]), fresh: true, score: 0 });
+    if (!PLACING.includes(tech)) {
+      const key = gridToString(s.grid);
+      if (!looked.has(key)) {
+        looked.add(key);
+        const board = initState(s.grid);
+        const first = findStep(board, allowed);
+        if (first && first.technique === tech && !first.placement) {
+          const place = findStep(applyStep(board, first), placing);
+          if (place) {
+            const cleared = new Set(first.eliminations.map(e => e.cell));
+            found.push({ demo: toDemo(size, board, [first, place]), fresh: true, score: 10 + (cleared.has(place.placement!.cell) ? 2 : 1) });
+          }
+        }
+      }
+      if (step.technique === tech) {
+        const place = findStep(applyStep(s, step), placing);
         if (place) {
           const cleared = new Set(step.eliminations.map(e => e.cell));
-          found.push({ demo: toDemo(size, s, [step, place]), score: cleared.has(place.placement!.cell) ? 2 : 1 });
+          found.push({ demo: toDemo(size, s, [step, place]), fresh: false, score: cleared.has(place.placement!.cell) ? 2 : 1 });
         }
       }
     }
     s = applyStep(s, step);
   }
-  return found.sort((a, b) => b.score - a.score).map(f => f.demo);
+  return found.sort((a, b) => b.score - a.score);
 }
 
 function build(lesson: Lesson): LessonData {
@@ -76,36 +96,31 @@ function build(lesson: Lesson): LessonData {
   const practiceDrafts = Array.from({ length: PRACTICE }, () => make(lesson.practiceSize, allowed, lesson.techniques, MAX_HOLES[lesson.id]));
   const trialDraft = make(lesson.trialSize, allowed, lesson.techniques, MAX_HOLES[lesson.id]);
 
-  // One demo per technique (two for a single-technique lesson: the walkthrough and the turn), each from a different chart.
-  const wanted = lesson.techniques.length > 1 ? lesson.techniques : [lesson.techniques[0], lesson.techniques[0]];
+  // One demo per technique (two for a single-technique lesson: the walkthrough and the turn), each from a
+  // different chart. Board-only positions first: from the lesson's charts, then extra generated puzzles,
+  // and only then the solver's built-up notes.
+  const wanted = lesson.techniques.length > 1 ? [...lesson.techniques, lesson.techniques[0]] : [lesson.techniques[0], lesson.techniques[0]];
   const picks: Demo[] = [];
   const used = new Set<number>();
   const extra = generator(`lesson-demo:${lesson.id}`);
-  for (const tech of wanted) {
-    let demo: Demo | undefined;
-    for (let i = 0; i < practiceDrafts.length && !demo; i++) {
-      if (used.has(i)) continue;
-      demo = positions(practiceDrafts[i].grid, lesson.practiceSize, allowed, tech)[0];
-      if (demo) used.add(i);
+  const extraPool: Grid[] = [];
+  const pick = (tech: TechniqueId): Demo => {
+    const charts = practiceDrafts.map((d, i) => ({ i, list: used.has(i) ? [] : positions(d.grid, lesson.practiceSize, allowed, tech) }));
+    const freshChart = charts.find(c => c.list[0]?.fresh);
+    if (freshChart) { used.add(freshChart.i); return freshChart.list[0].demo; }
+    for (let tries = 0; tries < 120; tries++) {
+      if (extraPool.length <= tries) extraPool.push(extra(lesson.practiceSize, allowed, [tech]).grid);
+      const list = positions(extraPool[tries], lesson.practiceSize, allowed, tech);
+      if (list[0]?.fresh) { extraPool.splice(tries, 1); return list[0].demo; }
     }
-    for (let tries = 0; !demo && tries < 50; tries++) {
-      const d = extra(lesson.practiceSize, allowed, [tech]);
-      demo = positions(d.grid, lesson.practiceSize, allowed, tech)[0];
-    }
-    if (!demo) throw new Error(`${lesson.id}: no demo for ${tech}`);
-    picks.push(demo);
-  }
-  // The turn: a second position of the lesson's first technique.
-  const turn = lesson.techniques.length > 1
-    ? (() => {
-      for (let i = 0; i < practiceDrafts.length; i++) {
-        if (used.has(i)) continue;
-        const d = positions(practiceDrafts[i].grid, lesson.practiceSize, allowed, lesson.techniques[0])[0];
-        if (d) return d;
-      }
-      throw new Error(`${lesson.id}: no turn`);
-    })()
-    : picks.pop()!;
+    const fallback = charts.find(c => c.list.length > 0);
+    if (!fallback) throw new Error(`${lesson.id}: no demo for ${tech}`);
+    console.log(`  ${lesson.id}: ${tech} demo uses the solver's built-up notes`);
+    used.add(fallback.i);
+    return fallback.list[0].demo;
+  };
+  for (const tech of wanted) picks.push(pick(tech));
+  const turn = picks.pop()!;
 
   const pad = (n: number) => String(n).padStart(2, '0');
   const data: LessonData = {
