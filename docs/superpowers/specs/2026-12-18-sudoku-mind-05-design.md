@@ -60,12 +60,12 @@ Comets, the Archive, rounds, memory checks, drills, the Logbook, XES export, 12�
 | 11 | trident | The Trident | Naked and hidden triples | 9×9 / 9×9 |
 | 12 | wings | The Wings | X-Wing | 9×9 / 9×9 |
 
-Constellation *i* is the *i*-th outline already drawn faintly on The Sky.
+Constellation *i* uses the *i*-th shape in `src/content/constellations.ts` (not drawn on The Sky since 0.3.1).
 
 ### Where it lives
 
-- The Sky gets a **Constellations** tile ("Constellations · 3 of 12 lit"). The faint outlines on The
-  Sky brighten for each lit constellation.
+- The Sky gets a **Constellations** tile ("Constellations · 3 of 12 lit"). Each lit constellation's
+  outline is drawn faintly on The Sky, behind the ring; dark ones aren't drawn.
 - The **Constellations** screen lists all twelve in order: outline, name, what it teaches, and status
   (dark, in progress with practice count, lit ✦). All are open; the recommended next one is marked
   **Next** (the first not lit). The header shows the Open Sky suggestion once one exists:
@@ -157,7 +157,6 @@ are spread across 0, 1 and 2.
 
 - `Game.mode` becomes `'play' | 'lesson'`; lesson games carry `lesson: { id, part, index }`.
 - Continue, Saved Charts and The Sky's stars use Open Sky games only.
-- The Sky's footer caption about constellations becomes the lit count.
 
 ## Verification
 
