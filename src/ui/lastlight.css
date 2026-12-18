@@ -1,0 +1,57 @@
+/* Last Light: a full-screen sheet over the board when the last life is lost. */
+.lastlight { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); text-align: center;
+  background: radial-gradient(120% 80% at 50% 30%, rgba(123, 92, 255, 0.18), rgba(5, 6, 15, 0.92) 60%);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: ll-fade 320ms ease both; overflow-y: auto; }
+@keyframes ll-fade { from { opacity: 0; } }
+@keyframes ll-rise { from { opacity: 0; transform: translateY(14px); } }
+.lastlight > * { width: min(100%, 440px); }
+
+/* A small flame of light that breathes, then kindles (right) or goes out (wrong). */
+.ll-flame { width: 64px !important; height: 64px; position: relative; flex: none; }
+.ll-flame span { position: absolute; inset: 14px; border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, #5EF2DC 35%, rgba(123, 92, 255, 0.5) 60%, transparent 72%);
+  box-shadow: 0 0 36px rgba(94, 242, 220, 0.55); animation: ll-breathe 2.4s ease-in-out infinite; }
+.ll-flame.kindled span { animation: ll-kindle 700ms var(--spring) both; }
+.ll-flame.out span { animation: ll-out 900ms ease both; }
+@keyframes ll-breathe { 50% { transform: scale(0.82); opacity: 0.7; } }
+@keyframes ll-kindle { 0% { transform: scale(0.6); } 60% { transform: scale(1.6); } 100% { transform: scale(1.25); } }
+@keyframes ll-out { to { transform: scale(0.3); opacity: 0.12; } }
+
+.ll-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  background: var(--accent-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ll-line { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px; color: var(--text); }
+.ll-label { margin: 6px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-2); }
+.ll-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ll-chip { min-height: 50px; padding: 8px 10px; border-radius: 16px; color: var(--text); font: 600 15px var(--font-display); cursor: pointer;
+  transition: transform 240ms var(--spring); }
+.ll-chip:active, .ll-answer:active { transform: scale(0.97); transition-duration: 80ms; }
+.ll-chip:disabled { opacity: 0.5; }
+.ll-decline { align-self: center; width: auto !important; min-height: 44px; padding: 8px 16px; border: 0; background: none;
+  color: var(--text-2); font: 500 14px var(--font-display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.ll-question { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px; color: var(--text); }
+.ll-answers { display: flex; flex-direction: column; gap: 8px; }
+.ll-answer { min-height: 52px; padding: 10px 14px; border-radius: 16px; color: var(--text); font: 600 16px var(--font-display); cursor: pointer;
+  transition: transform 240ms var(--spring), background 200ms ease, border-color 200ms ease, opacity 200ms ease; }
+.ll-answer:disabled { cursor: default; }
+.ll-answer.right { border-color: rgba(94, 242, 220, 0.9); background: rgba(24, 212, 193, 0.2); box-shadow: 0 0 22px var(--glow-teal); }
+.ll-answer.wrong { border-color: rgba(255, 107, 139, 0.9); background: rgba(255, 107, 139, 0.16); }
+.ll-answer.faded { opacity: 0.45; }
+
+.ll-result { display: flex; flex-direction: column; gap: 10px; animation: ll-rise 420ms var(--spring) both; }
+.ll-verdict { margin: 4px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+.ll-verdict.right { background: var(--accent-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ll-verdict.wrong { color: var(--danger); }
+.ll-fact { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text-2); }
+
+@media (max-height: 700px) {
+  .lastlight { gap: 8px; }
+  .ll-flame { width: 44px !important; height: 44px; }
+  .ll-line, .ll-question { font-size: 17px; }
+  .ll-chip { min-height: 46px; }
+  .ll-answer { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-flame span, .ll-flame.kindled span, .ll-flame.out span { animation: none; }
+}

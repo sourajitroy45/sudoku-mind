@@ -5,6 +5,9 @@ import {
   syncSettings, toggleNotesMode, undo, visibleWrongCells, type Game,
 } from '../game/game';
 import { currentHint, glimmerText, lensText, revealHint, revealLines, useHint as applyHint } from '../game/hints';
+import { answerLastLight, askLastLight, declineLastLight } from '../game/lastLight';
+import { pickQuestion, type TriviaQuestion } from '../game/trivia';
+import { loadTrivia } from '../content/trivia';
 import { rankFor, rankUpToShow, totalStarlight } from '../game/score';
 import { gameSettingsOf } from '../game/settings';
 import { getGame, listHistory, saveGame } from '../storage/repo';
@@ -16,6 +19,8 @@ import type { Go } from './route';
 import { Burst } from './Burst';
 import { HintPanel, RevealSheet } from './HintPanel';
 import { feedbackShown, hintHighlight, lastGain, nextTier, streakGlow } from './hintView';
+import { LastLight, type LastLightResult } from './LastLight';
+import { lastLightView } from './lastLightView';
 import { LevelUp } from './LevelUp';
 import { cacheGame, cachedGame } from './screenCache';
 import { justStarted, nowClock, startGame } from './startGame';
@@ -52,6 +57,10 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const [reveal, setReveal] = useState<string[] | null>(null);
   const [float, setFloat] = useState<Float | null>(null);
   const [levelUp, setLevelUp] = useState<string | null>(null);
+  /** Trivia questions, loaded when Last Light first needs them. */
+  const [pool, setPool] = useState<TriviaQuestion[] | null>(null);
+  /** The answer just given, shown until the player moves on (the game already recorded it). */
+  const [llResult, setLlResult] = useState<LastLightResult | null>(null);
   const floatTimer = useRef<number | undefined>(undefined);
   const levelTimer = useRef<number | undefined>(undefined);
   const wasPlaying = useRef<boolean | null>(null);
@@ -172,6 +181,35 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     document.addEventListener('visibilitychange', onVis);
     return () => { live = false; document.removeEventListener('visibilitychange', onVis); drop(); };
   }, [settings.keepAwake, playingNow]);
+
+  // Last Light needs the questions; they're a separate chunk.
+  const llWaiting = !!game && lastLightView(game, []).stage !== 'closed';
+  useEffect(() => {
+    if (llWaiting && !pool) void loadTrivia().then(setPool, () => undefined);
+  }, [llWaiting, pool]);
+
+  const onChooseSubject = useCallback((category: string) => {
+    const g = gameRef.current;
+    if (!g || !pool) return;
+    const { question, seen } = pickQuestion(pool, category, settingsRef.current.triviaSeen, Math.random);
+    setSettings({ ...settingsRef.current, triviaSeen: seen });
+    sound.play('tap');
+    commit(askLastLight(g, category, question.id, nowClock()));
+  }, [commit, pool, setSettings, sound]);
+
+  const onAnswerLastLight = useCallback((question: TriviaQuestion, picked: number) => {
+    const g = gameRef.current;
+    if (!g) return;
+    const correct = picked === question.answer;
+    commit(answerLastLight(g, correct, nowClock()));
+    setLlResult({ correct, picked, question });
+    sound.play(correct ? 'levelUp' : 'conflict');
+  }, [commit, sound]);
+
+  const onDeclineLastLight = useCallback(() => {
+    const g = gameRef.current;
+    if (g) { sound.play('tap'); commit(declineLastLight(g, nowClock())); }
+  }, [commit, sound]);
 
   const enter = useCallback((g: Game, d: number) => {
     const { game: next, result } = enterSymbol(g, d, nowClock());
@@ -389,6 +427,11 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
       )}
 
       {reveal && <RevealSheet lines={reveal} onClose={() => setReveal(null)} />}
+      {(llResult || lastLightView(game, pool).stage !== 'closed') && (
+        <LastLight view={lastLightView(game, pool)} result={llResult}
+          onChoose={onChooseSubject} onAnswer={onAnswerLastLight} onDecline={onDeclineLastLight}
+          onDone={() => { setLlResult(null); setMessage(QUIET); }} />
+      )}
       {levelUp && (
         <LevelUp rank={levelUp} onClose={() => { setLevelUp(null); setSettings({ ...settingsRef.current, lastRankShown: levelUp }); }} />
       )}

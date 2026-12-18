@@ -2,9 +2,12 @@ import { finish, lastLightOpen, withEvent, type Clock, type Game } from './game'
 
 export { lastLightOpen };
 
-/** The player picked a subject and was shown this question. */
+/**
+ * The player picked a subject and was shown this question. While asking, only the sheet's
+ * missing-question path (a question removed by an update) asks again; the UI never re-rolls otherwise.
+ */
 export function askLastLight(g: Game, category: string, questionId: string, clock: Clock): Game {
-  if (g.status !== 'playing' || g.lastLight?.stage !== 'choosing') return g;
+  if (g.status !== 'playing' || !lastLightOpen(g)) return g;
   return withEvent({ ...g, lastLight: { stage: 'asking', category, questionId } }, 'Revival Question Shown',
     { triviaCategory: category, questionId }, clock);
 }
