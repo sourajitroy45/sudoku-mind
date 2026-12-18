@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "puzzles": "tsx scripts/build-puzzles.ts",
-    "icons": "tsx scripts/make-icons.ts"
+    "icons": "tsx scripts/make-icons.ts",
+    "lessons": "tsx scripts/build-lessons.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

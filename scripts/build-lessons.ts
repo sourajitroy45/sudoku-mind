@@ -1,0 +1,124 @@
+/**
+ * Writes src/content/lessons.json: for each lesson, demo positions, a "your turn" position,
+ * 10 practice charts and 1 trial chart. Deterministic. Run: npm run lessons
+ */
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { mulberry32, hashString } from '../src/engine/rng';
+import { generatePuzzle } from '../src/engine/generator';
+import { gridToString, initState } from '../src/engine/grid';
+import { applyStep, levelOf } from '../src/engine/solver';
+import { findStep, PLACING, TECHNIQUE_ORDER } from '../src/engine/techniques';
+import type { Grid, PuzzleRecord, Size, SolverState, Step, TechniqueId } from '../src/engine/types';
+import { LESSONS, type Demo, type Lesson, type LessonData } from '../src/content/lessons';
+
+const BASE_SEED = 20261218;
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'lessons.json');
+const PRACTICE = 10;
+/** The rules lesson starts gently: few empty cells. */
+const MAX_HOLES: Record<string, number> = { rules: 10 };
+
+const upTo = (t: TechniqueId) => TECHNIQUE_ORDER.slice(0, TECHNIQUE_ORDER.indexOf(t) + 1);
+const seen = new Set<string>();
+
+function generator(key: string) {
+  const rng = mulberry32((BASE_SEED ^ hashString(key)) >>> 0);
+  return (size: Size, allowed: TechniqueId[], target: TechniqueId[], maxHoles?: number) => {
+    for (let misses = 0; misses < 5000; misses++) {
+      const g = generatePuzzle(rng, { size, allowed, target, maxHoles, maxAttempts: 200 });
+      if (!g) continue;
+      const puzzle = gridToString(g.puzzle);
+      if (seen.has(puzzle)) continue;
+      seen.add(puzzle);
+      return { puzzle, solution: gridToString(g.solution), hardest: g.hardest, clues: g.puzzle.filter(v => v !== 0).length, grid: g.puzzle };
+    }
+    throw new Error(`${key}: generator keeps failing`);
+  };
+}
+
+const toDemo = (size: Size, s: SolverState, steps: Step[]): Demo =>
+  ({ size, grid: gridToString(s.grid), notes: s.cands.map((m, i) => (s.grid[i] ? 0 : m)), steps });
+
+/**
+ * Every teachable position for `tech` along a simplest-first solve, best first. A placing technique
+ * is its own move; an eliminating one must unlock a placement at once (none existed before it,
+ * since placing techniques are tried first). Best: the placement lands in a cell the step cleared.
+ */
+function positions(puzzle: Grid, size: Size, allowed: TechniqueId[], tech: TechniqueId): Demo[] {
+  const found: { demo: Demo; score: number }[] = [];
+  let s = initState(puzzle);
+  for (let k = 0; k < 1000 && s.grid.some(v => v === 0); k++) {
+    const step = findStep(s, allowed);
+    if (!step) break;
+    if (step.technique === tech) {
+      if (step.placement) found.push({ demo: toDemo(size, s, [step]), score: 0 });
+      else {
+        const place = findStep(applyStep(s, step), PLACING.filter(t => allowed.includes(t)));
+        if (place) {
+          const cleared = new Set(step.eliminations.map(e => e.cell));
+          found.push({ demo: toDemo(size, s, [step, place]), score: cleared.has(place.placement!.cell) ? 2 : 1 });
+        }
+      }
+    }
+    s = applyStep(s, step);
+  }
+  return found.sort((a, b) => b.score - a.score).map(f => f.demo);
+}
+
+function build(lesson: Lesson): LessonData {
+  const t0 = Date.now();
+  const allowed = upTo(lesson.upTo);
+  const make = generator(`lesson:${lesson.id}`);
+  const rec = (d: ReturnType<ReturnType<typeof generator>>, size: Size, id: string): PuzzleRecord =>
+    ({ id, size, level: levelOf(d.hardest), puzzle: d.puzzle, solution: d.solution, hardest: d.hardest, clues: d.clues });
+
+  const practiceDrafts = Array.from({ length: PRACTICE }, () => make(lesson.practiceSize, allowed, lesson.techniques, MAX_HOLES[lesson.id]));
+  const trialDraft = make(lesson.trialSize, allowed, lesson.techniques, MAX_HOLES[lesson.id]);
+
+  // One demo per technique (two for a single-technique lesson: the walkthrough and the turn), each from a different chart.
+  const wanted = lesson.techniques.length > 1 ? lesson.techniques : [lesson.techniques[0], lesson.techniques[0]];
+  const picks: Demo[] = [];
+  const used = new Set<number>();
+  const extra = generator(`lesson-demo:${lesson.id}`);
+  for (const tech of wanted) {
+    let demo: Demo | undefined;
+    for (let i = 0; i < practiceDrafts.length && !demo; i++) {
+      if (used.has(i)) continue;
+      demo = positions(practiceDrafts[i].grid, lesson.practiceSize, allowed, tech)[0];
+      if (demo) used.add(i);
+    }
+    for (let tries = 0; !demo && tries < 50; tries++) {
+      const d = extra(lesson.practiceSize, allowed, [tech]);
+      demo = positions(d.grid, lesson.practiceSize, allowed, tech)[0];
+    }
+    if (!demo) throw new Error(`${lesson.id}: no demo for ${tech}`);
+    picks.push(demo);
+  }
+  // The turn: a second position of the lesson's first technique.
+  const turn = lesson.techniques.length > 1
+    ? (() => {
+      for (let i = 0; i < practiceDrafts.length; i++) {
+        if (used.has(i)) continue;
+        const d = positions(practiceDrafts[i].grid, lesson.practiceSize, allowed, lesson.techniques[0])[0];
+        if (d) return d;
+      }
+      throw new Error(`${lesson.id}: no turn`);
+    })()
+    : picks.pop()!;
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const data: LessonData = {
+    demos: picks,
+    turn,
+    practice: practiceDrafts.map((d, i) => rec(d, lesson.practiceSize, `L-${lesson.id}-p${pad(i + 1)}`)),
+    trial: rec(trialDraft, lesson.trialSize, `L-${lesson.id}-trial`),
+  };
+  console.log(`${lesson.id.padEnd(12)} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  return data;
+}
+
+const out: Record<string, LessonData> = {};
+for (const lesson of LESSONS) out[lesson.id] = build(lesson);
+writeFileSync(OUT, JSON.stringify(out));
+console.log(`wrote ${OUT}`);
