@@ -22,6 +22,8 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
   let master: GainNode | null = null;
   let volume = 0.6, effects = true, musicOn = false;
   let music: { stop(): void } | null = null;
+  /** The app is hidden: nothing may start or resume audio until it's shown again. */
+  let paused = false;
 
   const safe = (f: () => void) => { try { f(); } catch { /* audio must never break the game */ } };
 
@@ -50,6 +52,7 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
     let chord = 0;
     let voices: { osc: OscillatorNode[]; gain: GainNode } | null = null;
     const playChord = () => safe(() => {
+      if (c.state !== 'running') return;   // hidden or interrupted: no chords pile up at a frozen clock
       const t = c.currentTime, g = c.createGain();
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + CROSSFADE_SECONDS);
       g.connect(filter);
@@ -59,6 +62,7 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
       }));
       if (voices) {
         const old = voices;
+        old.gain.gain.cancelScheduledValues(t);
         old.gain.gain.setValueAtTime(old.gain.gain.value, t); old.gain.gain.linearRampToValueAtTime(0, t + CROSSFADE_SECONDS);
         old.osc.forEach(o => o.stop(t + CROSSFADE_SECONDS + 0.1));
       }
@@ -71,6 +75,7 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
       stop: () => safe(() => {
         clearInterval(timer);
         const t = c.currentTime;
+        out.gain.cancelScheduledValues(t);
         out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 1.5);
         voices?.osc.forEach(o => o.stop(t + 1.6)); lfo.stop(t + 1.6);
       }),
@@ -79,25 +84,44 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
 
   function stopMusic() { music?.stop(); music = null; }
 
+  /** Asks the context to run; browsers refuse outside a user gesture, and that's fine. */
+  const wake = (c: AudioContext): Promise<void> => Promise.resolve(c.resume?.()).catch(() => undefined);
+
+  function sound(name: SoundName) {
+    if (!ctx || !master) return;
+    const t0 = ctx.currentTime + 0.005;
+    for (const note of EFFECTS[name]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = note.wave; o.frequency.value = note.freq;
+      const s = t0 + note.start;
+      g.gain.setValueAtTime(0, s);
+      g.gain.linearRampToValueAtTime(note.gain, s + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + note.dur);
+      o.connect(g).connect(master); o.start(s); o.stop(s + note.dur + 0.02);
+    }
+  }
+
   return {
-    unlock: () => safe(() => { if (ensure()) { void ctx!.resume?.(); if (musicOn) startMusic(); } }),
+    // Safe to call on every gesture: retries until the browser lets audio run (e.g. iOS counts
+    // touchend/click, not a touch pointerdown) and recovers from interruptions like a phone call.
+    unlock: () => safe(() => {
+      const c = ensure();
+      if (!c) return;
+      if (c.state !== 'running') void wake(c);
+      if (musicOn) startMusic();
+    }),
     play: name => safe(() => {
-      if (!effects || !ctx || !master || ctx.state !== 'running') return;
-      const t0 = ctx.currentTime + 0.005;
-      for (const note of EFFECTS[name]) {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = note.wave; o.frequency.value = note.freq;
-        const s = t0 + note.start;
-        g.gain.setValueAtTime(0, s);
-        g.gain.linearRampToValueAtTime(note.gain, s + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, s + note.dur);
-        o.connect(g).connect(master); o.start(s); o.stop(s + note.dur + 0.02);
-      }
+      if (!effects || !ctx || !master) return;
+      if (ctx.state === 'running') { sound(name); return; }
+      if (paused) return;
+      // Sounds follow taps, which are gestures: try to (re)start audio, then play.
+      const c = ctx;
+      void wake(c).then(() => { if (c.state === 'running') safe(() => sound(name)); });
     }),
     setVolume: v => safe(() => { volume = Math.min(1, Math.max(0, v)); if (ctx && master) master.gain.setTargetAtTime(volume, ctx.currentTime, 0.05); }),
     setEffects: on => { effects = on; },
     setMusic: on => safe(() => { musicOn = on; if (on && ctx) startMusic(); else if (!on) stopMusic(); }),
-    suspend: () => safe(() => { void ctx?.suspend(); }),
-    resume: () => safe(() => { void ctx?.resume(); }),
+    suspend: () => safe(() => { paused = true; if (ctx) void Promise.resolve(ctx.suspend()).catch(() => undefined); }),
+    resume: () => safe(() => { paused = false; if (ctx) void wake(ctx); }),
   };
 }

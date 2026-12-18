@@ -26,13 +26,19 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
     return () => { live = false; };
   }, []);
 
-  // Unlock audio on the first tap anywhere; pause it while the app is hidden.
+  // Unlock audio on taps and keys; pause it while the app is hidden. These are the events browsers
+  // count as a user gesture (a touch pointerdown is not), and every one retries, so a refused or
+  // interrupted context (e.g. after a phone call on iOS) recovers on the next tap.
   useEffect(() => {
     const unlock = () => sound.unlock();
+    const gestures = ['pointerup', 'touchend', 'click', 'keydown'] as const;
     const onVis = () => (document.hidden ? sound.suspend() : sound.resume());
-    window.addEventListener('pointerdown', unlock, { once: true });
+    for (const e of gestures) window.addEventListener(e, unlock, { capture: true, passive: true });
     document.addEventListener('visibilitychange', onVis);
-    return () => { window.removeEventListener('pointerdown', unlock); document.removeEventListener('visibilitychange', onVis); };
+    return () => {
+      for (const e of gestures) window.removeEventListener(e, unlock, { capture: true });
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, []);
 
   // Apply sound and comfort settings.

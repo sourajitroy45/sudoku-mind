@@ -173,6 +173,8 @@ export function placeRevealed(g: Game, cell: number, d: number, clock: Clock): G
 /**
  * Places `d` in `cell` (already validated as editable). Scores correct placements: clean if the
  * engine can justify them from the true board, lucky otherwise, revealed when a hint placed it.
+ * A cell earns Starlight once per game: placing it again after an undo or erase earns nothing
+ * and leaves the streak as it was.
  */
 function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: boolean): { game: Game; result: EntryResult } {
   const geo = geometry(g.size);
@@ -192,10 +194,13 @@ function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: bo
 
   if (correct) {
     const hint = g.pendingHint ?? null;
-    const chain = revealed ? null : justify(g.grid, cell, d, ALL_TECHNIQUES, solutionOf(g));
+    // Judged as if the cell were empty: typing over a wrong entry is still a deduction.
+    const before = [...g.grid]; before[cell] = 0;
+    const chain = revealed ? null : justify(before, cell, d, ALL_TECHNIQUES, solutionOf(g));
     const deduction: Deduction = revealed ? 'revealed' : chain ? 'clean' : 'lucky';
-    const gained = placementStarlight(deduction, revealed ? 'reveal' : hint);
-    const streak = deduction === 'clean' && !hint ? (g.streak ?? 0) + 1 : 0;
+    const scoredBefore = g.events.some(e => e.activity === 'Correct Entry' && e.attrs.cell === cell);
+    const gained = scoredBefore ? 0 : placementStarlight(deduction, revealed ? 'reveal' : hint);
+    const streak = scoredBefore ? (g.streak ?? 0) : deduction === 'clean' && !hint ? (g.streak ?? 0) + 1 : 0;
     const scored: Game = { ...base, starlight: (g.starlight ?? 0) + gained, streak, bestStreak: Math.max(g.bestStreak ?? 0, streak) };
     let game = withEvent(scored, 'Correct Entry', {
       ...attrs, deduction, starlight: gained, streak,
@@ -308,6 +313,14 @@ export function resume(g: Game, clock: Clock, newSitting: boolean): Game {
 export function openGame(g: Game, opts: { fresh: boolean; hidden: boolean }, clock: Clock): Game {
   if (g.status !== 'playing' || opts.fresh) return g;
   return opts.hidden ? closeOpenRun(g, clock) : resume(g, clock, true);
+}
+
+/**
+ * A stored game opening on screen. It opens first (a run left open by a crash closes at its last
+ * event), then settings changed since it was last open apply, so closed time never counts.
+ */
+export function openForPlay(g: Game, s: GameSettings, opts: { fresh: boolean; hidden: boolean }, clock: Clock): Game {
+  return syncSettings(openGame(g, opts, clock), s, clock);
 }
 
 export const giveUp = (g: Game, clock: Clock): Game => (g.status === 'playing' ? finish(g, 'gaveUp', 'Game Given Up', clock) : g);

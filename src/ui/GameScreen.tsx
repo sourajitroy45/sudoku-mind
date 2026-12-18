@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { digitOf } from '../engine/geometry';
 import {
-  START_LIVES, autoFillNotes, elapsed, enterSymbol, erase, giveUp, openGame, pause, remaining, resume, selectCell,
+  START_LIVES, autoFillNotes, elapsed, enterSymbol, erase, giveUp, openForPlay, pause, remaining, resume, selectCell,
   syncSettings, toggleNotesMode, undo, visibleWrongCells, type Game,
 } from '../game/game';
 import { currentHint, glimmerText, lensText, revealHint, revealLines, useHint as applyHint } from '../game/hints';
@@ -55,6 +55,8 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const floatTimer = useRef<number | undefined>(undefined);
   const levelTimer = useRef<number | undefined>(undefined);
   const wasPlaying = useRef<boolean | null>(null);
+  /** The stored copy has been opened; until then settings sync happens in the load path. */
+  const opened = useRef(false);
   /** Opened while hidden: the first visible moment starts a new sitting. */
   const pendingSitting = useRef(false);
   const [, setTick] = useState(0);
@@ -77,17 +79,18 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   // Load: apply current settings, then open (resume as a new sitting, or settle if hidden).
   useEffect(() => {
     let live = true;
+    opened.current = false;
     void getGame(kv, id).then(g => {
       if (!live) return;
       if (!g) { go({ name: 'home' }); return; }
       gameRef.current = g;
       setGame(g);
       // Settings changed since this game was last open apply now (lives stay fixed per game).
-      let loaded = syncSettings(g, gameSettingsOf(settingsRef.current), nowClock());
       const fresh = justStarted.delete(g.id);
-      loaded = openGame(loaded, { fresh, hidden: document.hidden }, nowClock());
+      const loaded = openForPlay(g, gameSettingsOf(settingsRef.current), { fresh, hidden: document.hidden }, nowClock());
       pendingSitting.current = !fresh && document.hidden && g.status === 'playing';
       commit(loaded);
+      opened.current = true;
       // The first time ranks exist, the current rank is stored silently: only ranks earned from now on are celebrated.
       if (settingsRef.current.lastRankShown === null) {
         void totalWith(kv, g).then(total => {
@@ -123,7 +126,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   // Settings changed elsewhere reach the open game.
   useEffect(() => {
     const g = gameRef.current;
-    if (g) commit(syncSettings(g, gameSettingsOf(settings), nowClock()));
+    if (g && opened.current) commit(syncSettings(g, gameSettingsOf(settings), nowClock()));
   }, [settings, commit]);
 
   // Timer redraw.
