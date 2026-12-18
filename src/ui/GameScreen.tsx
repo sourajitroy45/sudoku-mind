@@ -384,9 +384,10 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     }
   };
 
-  const grid = game?.grid, solution = game?.solution;
+  const grid = game?.grid, solution = game?.solution, lastLightStage = game?.lastLight?.stage;
+  // The chain is null while Last Light waits, so it must recompute when the sheet closes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const chain = useMemo(() => (gameRef.current ? currentHint(gameRef.current) : null), [grid, solution, status]);
+  const chain = useMemo(() => (gameRef.current ? currentHint(gameRef.current) : null), [grid, solution, status, lastLightStage]);
 
   if (!game) return <main className="screen center"><p className="title-serif loading">Opening the chart…</p></main>;
 
