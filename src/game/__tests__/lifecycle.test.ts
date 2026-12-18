@@ -1,11 +1,15 @@
 import { selectCell, enterSymbol, erase, undo, pause, resume, elapsed, giveUp, abandon, replayGrid } from '../game';
+import { declineLastLight } from '../lastLight';
 import { clock, resetClock, start, acts } from './helpers';
 
-test('three wrong entries with lives on lose the game', () => {
+test('three wrong entries with lives on offer Last Light; letting it fade loses the game', () => {
   let g = selectCell(start([...Array(18).keys()], true), 0, clock());
   for (const d of [4, 4, 4]) { g = enterSymbol(g, d, clock()).game; g = erase(g, clock()); }
+  expect(g.status).toBe('playing');
+  expect(acts(g).slice(-2)).toEqual(['Life Lost', 'Out of Lives']);
+  g = declineLastLight(g, clock());
   expect(g.status).toBe('lost');
-  expect(acts(g).slice(-3)).toEqual(['Life Lost', 'Out of Lives', 'Game Lost']);
+  expect(acts(g).slice(-3)).toEqual(['Out of Lives', 'Revival Failed', 'Game Lost']);
 });
 test('undo never restores a life; finished games ignore actions', () => {
   let g = selectCell(start([0, 1], true), 0, clock());

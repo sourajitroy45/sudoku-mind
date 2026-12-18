@@ -14,18 +14,26 @@ export type Activity =
   | 'Game Started' | 'Game Paused' | 'Game Resumed' | 'Game Won' | 'Game Lost' | 'Game Given Up' | 'Game Abandoned'
   | 'Cell Selected' | 'Correct Entry' | 'Wrong Entry: Rule Break' | 'Wrong Entry: Not Proven' | 'Erase' | 'Undo'
   | 'Note Added' | 'Note Removed' | 'Notes Auto-filled' | 'Life Lost' | 'Out of Lives'
-  | 'Hint: Glimmer' | 'Hint: Lens' | 'Hint: Reveal' | 'Setting Changed';
+  | 'Hint: Glimmer' | 'Hint: Lens' | 'Hint: Reveal' | 'Setting Changed'
+  | 'Revival Question Shown' | 'Life Restored' | 'Revival Failed';
 
 export type EventAttrs = Partial<{
   cell: number; symbol: number; previousValue: number; rework: boolean; mistakesSoFar: number;
   livesLeft: number; emptyCellsLeft: number; notesMode: boolean; elapsedMs: number; sitting: number;
   technique: string; deduction: Deduction; starlight: number; streak: number; hintTier: HintTier;
   revealed: boolean; setting: string; value: string;
+  triviaCategory: string; questionId: string; answered: boolean;
 }>;
 
 export type GameEvent = { activity: Activity; at: number; tzOffsetMin: number; attrs: EventAttrs };
 export type GameStatus = 'playing' | 'won' | 'lost' | 'gaveUp' | 'abandoned';
 export type Snapshot = { grid: Grid; notes: number[]; cell: number };
+
+/** Last Light: offered once when the last life is lost; 'done' once answered (or never offered again). */
+export type LastLight =
+  | { stage: 'choosing' }
+  | { stage: 'asking'; category: string; questionId: string }
+  | { stage: 'done' };
 
 export type LessonPart = 'practice' | 'trial';
 /** Which lesson chart a game is: its lesson, part and chart index in that lesson's data. */
@@ -48,6 +56,8 @@ export type Game = {
   /** Added in 0.4; absent on older saves (treated as 0 / null). */
   starlight?: number; streak?: number; bestStreak?: number; hintsUsed?: number;
   pendingHint?: HintTier | null; appVersion?: string;
+  /** Added in 0.5. */
+  lastLight?: LastLight; revived?: boolean;
 };
 
 export type EntryResult =
@@ -65,6 +75,13 @@ function gridOf(s: string): Grid {
 }
 export const solutionOf = (g: Game) => gridOf(g.solution);
 export const isGiven = (g: Game, cell: number) => g.puzzle[cell] !== '.';
+
+/** The Last Light sheet is up: the board waits for the question. */
+export const lastLightOpen = (g: Pick<Game, 'lastLight'>): boolean =>
+  g.lastLight?.stage === 'choosing' || g.lastLight?.stage === 'asking';
+
+/** The board takes input: the game is on and Last Light isn't waiting. */
+export const canPlay = (g: Game): boolean => g.status === 'playing' && !lastLightOpen(g);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -117,11 +134,11 @@ export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean;
 }
 
 export function selectCell(g: Game, cell: number, clock: Clock): Game {
-  if (g.status !== 'playing' || g.selected === cell) return g;
+  if (!canPlay(g) || g.selected === cell) return g;
   return withEvent({ ...g, selected: cell }, 'Cell Selected', { cell }, clock);
 }
 
-export const toggleNotesMode = (g: Game): Game => (g.status === 'playing' ? { ...g, notesMode: !g.notesMode } : g);
+export const toggleNotesMode = (g: Game): Game => (canPlay(g) ? { ...g, notesMode: !g.notesMode } : g);
 
 export const withSettings = (g: Game, s: GameSettings): Game => ({ ...g, settings: s });
 
@@ -158,7 +175,7 @@ const snapshot = (g: Game, cell: number): Snapshot => ({ grid: g.grid, notes: g.
 
 export function enterSymbol(g: Game, d: number, clock: Clock): { game: Game; result: EntryResult } {
   const ignored = { game: g, result: { kind: 'ignored' } as const };
-  if (g.status !== 'playing' || g.selected === null) return ignored;
+  if (!canPlay(g) || g.selected === null) return ignored;
   const cell = g.selected;
   if (isGiven(g, cell)) return ignored;
 
@@ -177,7 +194,7 @@ export function enterSymbol(g: Game, d: number, clock: Clock): { game: Game; res
 
 /** A hint's Reveal: places the digit as a revealed (unscored) entry and selects the cell. */
 export function placeRevealed(g: Game, cell: number, d: number, clock: Clock): Game {
-  if (g.status !== 'playing' || isGiven(g, cell) || g.grid[cell] === d) return g;
+  if (!canPlay(g) || isGiven(g, cell) || g.grid[cell] === d) return g;
   return placeDigit({ ...g, selected: cell }, cell, d, clock, true).game;
 }
 
@@ -233,7 +250,10 @@ function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: bo
     game = withEvent({ ...game, livesLeft: game.livesLeft - 1 }, 'Life Lost', { cell }, clock);
     if (game.livesLeft <= 0) {
       game = withEvent(game, 'Out of Lives', {}, clock);
-      game = finish(game, 'lost', 'Game Lost', clock);
+      // Last Light, once per game: the clock stops while the question waits.
+      game = game.lastLight
+        ? finish(game, 'lost', 'Game Lost', clock)
+        : { ...game, elapsedMs: elapsed(game, clock.now), runningSince: null, lastLight: { stage: 'choosing' } };
     }
   }
   return {
@@ -245,7 +265,7 @@ function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: bo
 }
 
 export function erase(g: Game, clock: Clock): Game {
-  if (g.status !== 'playing' || g.selected === null || isGiven(g, g.selected)) return g;
+  if (!canPlay(g) || g.selected === null || isGiven(g, g.selected)) return g;
   const cell = g.selected;
   if (g.grid[cell] !== 0) {
     const grid = [...g.grid]; grid[cell] = 0;
@@ -260,7 +280,7 @@ export function erase(g: Game, clock: Clock): Game {
 
 /** Fills every empty cell's notes with its true candidates (wrong entries ignored). One undo step. */
 export function autoFillNotes(g: Game, clock: Clock): Game {
-  if (g.status !== 'playing') return g;
+  if (!canPlay(g)) return g;
   const sol = solutionOf(g);
   const trueBoard = g.grid.map((v, i) => (v !== 0 && v !== sol[i] ? 0 : v));
   const cands = computeCandidates(trueBoard);
@@ -269,7 +289,7 @@ export function autoFillNotes(g: Game, clock: Clock): Game {
 }
 
 export function undo(g: Game, clock: Clock): Game {
-  if (g.status !== 'playing' || g.undoStack.length === 0) return g;
+  if (!canPlay(g) || g.undoStack.length === 0) return g;
   const snap = g.undoStack[g.undoStack.length - 1];
   if (snap.cell < 0) {
     // A whole-board change (fill notes): restore notes; no cell or selection change.
@@ -283,7 +303,7 @@ export function undo(g: Game, clock: Clock): Game {
 }
 
 /** Stops the timer, stamps the end and records the ending activity. */
-function finish(g: Game, status: Exclude<GameStatus, 'playing'>, activity: Activity, clock: Clock, attrs: EventAttrs = {}): Game {
+export function finish(g: Game, status: Exclude<GameStatus, 'playing'>, activity: Activity, clock: Clock, attrs: EventAttrs = {}): Game {
   const stopped: Game = { ...g, elapsedMs: elapsed(g, clock.now), runningSince: null, finishedAt: clock.now, status, undoStack: [] };
   return withEvent(stopped, activity, attrs, clock);
 }
@@ -309,7 +329,7 @@ function closeOpenRun(g: Game, clock: Clock): Game {
 }
 
 export function resume(g: Game, clock: Clock, newSitting: boolean): Game {
-  if (g.status !== 'playing') return g;
+  if (g.status !== 'playing' || lastLightOpen(g)) return g;
   if (g.runningSince !== null && !newSitting) return g;
   let next = closeOpenRun(g, clock);
   next = { ...next, runningSince: clock.now, sitting: newSitting ? next.sitting + 1 : next.sitting };

@@ -2,7 +2,7 @@ import { geometry, symbolOf } from '../engine/geometry';
 import { nextStepChain } from '../engine/justify';
 import { ALL_TECHNIQUES } from '../engine/techniques';
 import type { Region, Size, Step, TechniqueId } from '../engine/types';
-import { isComplete, placeRevealed, solutionOf, withEvent, type Clock, type Game } from './game';
+import { canPlay, isComplete, placeRevealed, solutionOf, withEvent, type Clock, type Game } from './game';
 import type { HintTier } from './score';
 
 /**
@@ -10,7 +10,7 @@ import type { HintTier } from './score';
  * (the player's wrong entries are removed first). Null when there's nothing to hint.
  */
 export function currentHint(g: Game): Step[] | null {
-  if (g.status !== 'playing' || isComplete(g)) return null;
+  if (!canPlay(g) || isComplete(g)) return null;
   return nextStepChain(g.grid, ALL_TECHNIQUES, solutionOf(g));
 }
 
