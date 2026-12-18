@@ -15,6 +15,16 @@ export type Settings = {
   prologueSeen: boolean;
   /** Stars on The Sky when it was last shown (null until first shown), so new stars can animate in. */
   lastSkyStarCount: number | null;
+  /** 0.4 additions */
+  hintsOn: boolean;
+  autoFillNotes: boolean;
+  largerText: boolean;
+  keepAwake: boolean;
+  soundEffects: boolean;
+  music: boolean;
+  volume: number;
+  /** Highest rank already celebrated (null until first set, so upgrades don't pop a level-up). */
+  lastRankShown: string | null;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -30,6 +40,14 @@ export const DEFAULT_SETTINGS: Settings = {
   lastLevel: 'EASY',
   prologueSeen: false,
   lastSkyStarCount: null,
+  hintsOn: true,
+  autoFillNotes: false,
+  largerText: false,
+  keepAwake: false,
+  soundEffects: true,
+  music: false,
+  volume: 0.6,
+  lastRankShown: null,
 };
 
 /** The settings a game carries with it (and reports in its event log). */

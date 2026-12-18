@@ -61,7 +61,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
       gameRef.current = g;
       setGame(g);
       // Settings changed since this game was last open apply now (lives stay fixed per game).
-      let loaded = syncSettings(g, gameSettingsOf(settingsRef.current));
+      let loaded = syncSettings(g, gameSettingsOf(settingsRef.current), nowClock());
       const fresh = justStarted.delete(g.id);
       loaded = openGame(loaded, { fresh, hidden: document.hidden }, nowClock());
       pendingSitting.current = !fresh && document.hidden && g.status === 'playing';
@@ -94,7 +94,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   // Settings changed elsewhere reach the open game.
   useEffect(() => {
     const g = gameRef.current;
-    if (g) commit(syncSettings(g, gameSettingsOf(settings)));
+    if (g) commit(syncSettings(g, gameSettingsOf(settings), nowClock()));
   }, [settings, commit]);
 
   // Timer redraw.

@@ -21,7 +21,7 @@ export async function startGame(kv: KV, settings: Settings, size: Size, level: L
   if (newCycle) await resetPlayed(kv, mode, [record.id]);
   else await markPlayed(kv, mode, record.id);
   const clock = nowClock();
-  const game = newGame(record, { id: newGameId(clock, Math.random), livesOn: settings.livesOn, settings: gameSettingsOf(settings) }, clock);
+  const game = newGame(record, { id: newGameId(clock, Math.random), livesOn: settings.livesOn, settings: gameSettingsOf(settings), appVersion: __APP_VERSION__ }, clock);
   await saveGame(kv, game);
   justStarted.add(game.id);
   cacheGame(game);

@@ -1,6 +1,9 @@
 import { geometry, symbolOf } from '../engine/geometry';
 import { parseGrid } from '../engine/grid';
+import { justify } from '../engine/justify';
+import { ALL_TECHNIQUES } from '../engine/techniques';
 import type { Grid, Level, PuzzleRecord, Size } from '../engine/types';
+import { placementStarlight, winBonus, type Deduction, type HintTier } from './score';
 import type { GameSettings } from './settings';
 
 export const START_LIVES = 3;
@@ -10,11 +13,14 @@ export type Clock = { now: number; tzOffsetMin: number };
 export type Activity =
   | 'Game Started' | 'Game Paused' | 'Game Resumed' | 'Game Won' | 'Game Lost' | 'Game Given Up' | 'Game Abandoned'
   | 'Cell Selected' | 'Correct Entry' | 'Wrong Entry: Rule Break' | 'Wrong Entry: Not Proven' | 'Erase' | 'Undo'
-  | 'Note Added' | 'Note Removed' | 'Life Lost' | 'Out of Lives';
+  | 'Note Added' | 'Note Removed' | 'Notes Auto-filled' | 'Life Lost' | 'Out of Lives'
+  | 'Hint: Glimmer' | 'Hint: Lens' | 'Hint: Reveal' | 'Setting Changed';
 
 export type EventAttrs = Partial<{
   cell: number; symbol: number; previousValue: number; rework: boolean; mistakesSoFar: number;
   livesLeft: number; emptyCellsLeft: number; notesMode: boolean; elapsedMs: number; sitting: number;
+  technique: string; deduction: Deduction; starlight: number; streak: number; hintTier: HintTier;
+  revealed: boolean; setting: string; value: string;
 }>;
 
 export type GameEvent = { activity: Activity; at: number; tzOffsetMin: number; attrs: EventAttrs };
@@ -33,6 +39,9 @@ export type Game = {
   status: GameStatus; startedAt: number; finishedAt: number | null;
   elapsedMs: number; runningSince: number | null; sitting: number;
   settings: GameSettings; events: GameEvent[];
+  /** Added in 0.4; absent on older saves (treated as 0 / null). */
+  starlight?: number; streak?: number; bestStreak?: number; hintsUsed?: number;
+  pendingHint?: HintTier | null; appVersion?: string;
 };
 
 export type EntryResult =
@@ -78,7 +87,7 @@ function withEvent(g: Game, activity: Activity, attrs: EventAttrs, clock: Clock,
   return { ...g, events: [...g.events, { activity, at, tzOffsetMin: clock.tzOffsetMin, attrs: { ...common, ...attrs } }] };
 }
 
-export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean; settings: GameSettings }, clock: Clock): Game {
+export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean; settings: GameSettings; appVersion?: string }, clock: Clock): Game {
   const grid = [...gridOf(rec.puzzle)];
   const cells = grid.length;
   const g: Game = {
@@ -90,6 +99,8 @@ export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean;
     status: 'playing', startedAt: clock.now, finishedAt: null,
     elapsedMs: 0, runningSince: clock.now, sitting: 1,
     settings: opts.settings, events: [],
+    starlight: 0, streak: 0, bestStreak: 0, hintsUsed: 0, pendingHint: null,
+    ...(opts.appVersion ? { appVersion: opts.appVersion } : {}),
   };
   return withEvent(g, 'Game Started', {}, clock);
 }
@@ -103,9 +114,22 @@ export const toggleNotesMode = (g: Game): Game => (g.status === 'playing' ? { ..
 
 export const withSettings = (g: Game, s: GameSettings): Game => ({ ...g, settings: s });
 
-/** The game with the current gameplay settings applied; the same object if nothing changed. */
-export function syncSettings(g: Game, s: GameSettings): Game {
-  const same = g.settings.mistakeFeedback === s.mistakeFeedback && g.settings.autoClearNotes === s.autoClearNotes && g.settings.inputOrder === s.inputOrder;
+const SETTING_KEYS = ['mistakeFeedback', 'autoClearNotes', 'inputOrder'] as const;
+
+/** Applies changed gameplay settings and records one `Setting Changed` event per changed key. */
+export function changeSettings(g: Game, s: GameSettings, clock: Clock): Game {
+  if (g.status !== 'playing') return g;
+  const changed = SETTING_KEYS.filter(k => g.settings[k] !== s[k]);
+  if (changed.length === 0) return g;
+  let next = withSettings(g, s);
+  for (const k of changed) next = withEvent(next, 'Setting Changed', { setting: k, value: String(s[k]) }, clock);
+  return next;
+}
+
+/** The game with the current gameplay settings applied; the same object if nothing changed. Records events when given a clock. */
+export function syncSettings(g: Game, s: GameSettings, clock?: Clock): Game {
+  if (clock) return changeSettings(g, s, clock);
+  const same = SETTING_KEYS.every(k => g.settings[k] === s[k]);
   return same || g.status !== 'playing' ? g : withSettings(g, s);
 }
 
@@ -137,6 +161,14 @@ export function enterSymbol(g: Game, d: number, clock: Clock): { game: Game; res
   }
 
   if (g.grid[cell] === d) return ignored;
+  return placeDigit(g, cell, d, clock, false);
+}
+
+/**
+ * Places `d` in `cell` (already validated as editable). Scores correct placements: clean if the
+ * engine can justify them from the true board, lucky otherwise, revealed when a hint placed it.
+ */
+function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: boolean): { game: Game; result: EntryResult } {
   const geo = geometry(g.size);
   const grid = [...g.grid]; grid[cell] = d;
   const notes = [...g.notes]; notes[cell] = 0;
@@ -145,18 +177,34 @@ export function enterSymbol(g: Game, d: number, clock: Clock): { game: Game; res
   const conflicts = findConflicts(g, cell, d);
   const correct = d === solutionOf(g)[cell];
   const attrs: EventAttrs = { cell, symbol: d, previousValue: g.grid[cell], rework: g.touched[cell] };
-  const next: Game = {
+  const base: Game = {
     ...g, grid, notes, touched,
     undoStack: [...g.undoStack, snapshot(g, cell)],
     mistakes: correct ? g.mistakes : g.mistakes + 1,
+    pendingHint: null,
   };
 
   if (correct) {
-    let game = withEvent(next, 'Correct Entry', attrs, clock);
-    if (isComplete(game)) game = finish(game, 'won', 'Game Won', clock);
+    const hint = g.pendingHint ?? null;
+    const chain = revealed ? null : justify(g.grid, cell, d, ALL_TECHNIQUES, solutionOf(g));
+    const deduction: Deduction = revealed ? 'revealed' : chain ? 'clean' : 'lucky';
+    const gained = placementStarlight(deduction, revealed ? 'reveal' : hint);
+    const streak = deduction === 'clean' && !hint ? (g.streak ?? 0) + 1 : 0;
+    const scored: Game = { ...base, starlight: (g.starlight ?? 0) + gained, streak, bestStreak: Math.max(g.bestStreak ?? 0, streak) };
+    let game = withEvent(scored, 'Correct Entry', {
+      ...attrs, deduction, starlight: gained, streak,
+      ...(chain ? { technique: chain[chain.length - 1].technique } : {}),
+      ...(hint ? { hintTier: hint } : {}),
+      ...(revealed ? { revealed: true, hintTier: 'reveal' as const } : {}),
+    }, clock);
+    if (isComplete(game)) {
+      const bonus = winBonus(game.level, (game.hintsUsed ?? 0) === 0, game.mistakes === 0);
+      game = finish({ ...game, starlight: (game.starlight ?? 0) + bonus }, 'won', 'Game Won', clock, { starlight: bonus });
+    }
     return { game, result: { kind: 'correct' } };
   }
 
+  const next: Game = { ...base, streak: 0 };
   const ruleBreak = conflicts.length > 0;
   let game = withEvent(next, ruleBreak ? 'Wrong Entry: Rule Break' : 'Wrong Entry: Not Proven', attrs, clock);
   if (game.livesOn) {
@@ -193,13 +241,15 @@ export function undo(g: Game, clock: Clock): Game {
   const snap = g.undoStack[g.undoStack.length - 1];
   const before = g.grid[snap.cell];
   const next = { ...g, grid: snap.grid, notes: snap.notes, selected: snap.cell, undoStack: g.undoStack.slice(0, -1) };
-  return withEvent(next, 'Undo', { cell: snap.cell, symbol: snap.grid[snap.cell], previousValue: before }, clock);
+  const undone = withEvent(next, 'Undo', { cell: snap.cell, symbol: snap.grid[snap.cell], previousValue: before }, clock);
+  // Undo moves the selection back to the changed cell; record that like any other selection.
+  return snap.cell !== g.selected ? withEvent(undone, 'Cell Selected', { cell: snap.cell }, clock) : undone;
 }
 
 /** Stops the timer, stamps the end and records the ending activity. */
-function finish(g: Game, status: Exclude<GameStatus, 'playing'>, activity: Activity, clock: Clock): Game {
+function finish(g: Game, status: Exclude<GameStatus, 'playing'>, activity: Activity, clock: Clock, attrs: EventAttrs = {}): Game {
   const stopped: Game = { ...g, elapsedMs: elapsed(g, clock.now), runningSince: null, finishedAt: clock.now, status, undoStack: [] };
-  return withEvent(stopped, activity, {}, clock);
+  return withEvent(stopped, activity, attrs, clock);
 }
 
 export function pause(g: Game, clock: Clock): Game {
