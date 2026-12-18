@@ -91,6 +91,7 @@ export function useHint(g: Game, tier: 'glimmer' | 'lens', clock: Clock): Game {
 
 /** Reveal: records the hint, then places the chain's number as an unscored entry. */
 export function revealHint(g: Game, clock: Clock): Game {
+  if (g.lesson?.part === 'trial') return g;   // Reveal is closed in a trial
   const chain = currentHint(g);
   if (!chain) return g;
   const placement = chain[chain.length - 1].placement!;

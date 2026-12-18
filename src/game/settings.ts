@@ -27,6 +27,8 @@ export type Settings = {
   playOnSilent: boolean;
   /** 0.5: trivia question ids already shown (Last Light picks unseen ones first). */
   triviaSeen: string[];
+  /** 0.5: lessons whose Learn walkthrough is finished. */
+  lessonsLearned: string[];
   /** Highest rank already celebrated (null until first set, so upgrades don't pop a level-up). */
   lastRankShown: string | null;
 };
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.6,
   playOnSilent: true,
   triviaSeen: [],
+  lessonsLearned: [],
   lastRankShown: null,
 };
 
