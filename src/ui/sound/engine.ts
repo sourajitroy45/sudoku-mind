@@ -1,4 +1,4 @@
-import { CHORD_SECONDS, CROSSFADE_SECONDS, EFFECTS, MUSIC_CHORDS, MUSIC_GAIN, noteFreq, type SoundName } from './patches';
+import { CHORD_SECONDS, CROSSFADE_SECONDS, EFFECTS, MUSIC_CHORDS, MUSIC_GAIN, noteFreq, OUTPUT_GAIN, type SoundName } from './patches';
 
 export type SoundEngine = {
   /** Call from a user gesture: creates/resumes audio (iOS requires a gesture). */
@@ -7,32 +7,48 @@ export type SoundEngine = {
   setVolume(v: number): void;
   setEffects(on: boolean): void;
   setMusic(on: boolean): void;
+  /** iPhone: play even with the silent switch on (this pauses other apps' music while we play). */
+  setPlayOnSilent(on: boolean): void;
+  /** The app is hidden / shown again. */
   suspend(): void;
   resume(): void;
+  status(): 'unsupported' | 'waiting' | 'on';
 };
+
+/** Safari's Audio Session API (iOS 17+): 'playback' is heard through the silent switch, 'auto' is not. */
+type AudioSessionLike = { type: string };
 
 type Ctor = typeof AudioContext;
 const defaultCtor = (): Ctor | undefined =>
   typeof window === 'undefined' ? undefined : (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext);
 
+const defaultSession = (): AudioSessionLike | undefined =>
+  typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { audioSession?: AudioSessionLike }).audioSession;
+
 /** Web Audio synth for effects and an ambient pad. Every method is a silent no-op without audio support. */
-export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext: defaultCtor() }): SoundEngine {
+export function createSoundEngine(
+  env: { AudioContext?: Ctor; audioSession?: AudioSessionLike } = { AudioContext: defaultCtor(), audioSession: defaultSession() },
+): SoundEngine {
   const AC = env.AudioContext;
+  const session = env.audioSession;
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
-  let volume = 0.6, effects = true, musicOn = false;
+  let volume = 0.6, effects = true, musicOn = false, playOnSilent = true;
   let music: { stop(): void } | null = null;
-  /** The app is hidden: nothing may start or resume audio until it's shown again. */
-  let paused = false;
+  /** The app is hidden: nothing may start audio until it's shown again. */
+  let hidden = false;
 
   const safe = (f: () => void) => { try { f(); } catch { /* audio must never break the game */ } };
+
+  /** 'playback' only while there is something to hear, so other apps' music is left alone otherwise. */
+  const applySession = () => safe(() => { if (session) session.type = playOnSilent && (effects || musicOn) ? 'playback' : 'auto'; });
 
   function ensure(): AudioContext | null {
     if (!AC) return null;
     if (!ctx) safe(() => {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = volume;
+      master.gain.value = volume * OUTPUT_GAIN;
       master.connect(ctx.destination);
       (globalThis as { __smAudioCreated?: boolean }).__smAudioCreated = true;
     });
@@ -84,6 +100,14 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
 
   function stopMusic() { music?.stop(); music = null; }
 
+  /** iOS starts audio only once a sound starts inside the gesture: one silent sample does it. */
+  const startSilent = (c: AudioContext) => safe(() => {
+    const src = c.createBufferSource();
+    src.buffer = c.createBuffer(1, 1, c.sampleRate);
+    src.connect(c.destination);
+    src.start(0);
+  });
+
   /** Asks the context to run; browsers refuse outside a user gesture, and that's fine. */
   const wake = (c: AudioContext): Promise<void> => Promise.resolve(c.resume?.()).catch(() => undefined);
 
@@ -105,23 +129,34 @@ export function createSoundEngine(env: { AudioContext?: Ctor } = { AudioContext:
     // Safe to call on every gesture: retries until the browser lets audio run (e.g. iOS counts
     // touchend/click, not a touch pointerdown) and recovers from interruptions like a phone call.
     unlock: () => safe(() => {
+      if (hidden) return;
       const c = ensure();
       if (!c) return;
-      if (c.state !== 'running') void wake(c);
+      if (c.state !== 'running') { startSilent(c); void wake(c); }
       if (musicOn) startMusic();
     }),
     play: name => safe(() => {
       if (!effects || !ctx || !master) return;
       if (ctx.state === 'running') { sound(name); return; }
-      if (paused) return;
+      if (hidden) return;
       // Sounds follow taps, which are gestures: try to (re)start audio, then play.
       const c = ctx;
       void wake(c).then(() => { if (c.state === 'running') safe(() => sound(name)); });
     }),
-    setVolume: v => safe(() => { volume = Math.min(1, Math.max(0, v)); if (ctx && master) master.gain.setTargetAtTime(volume, ctx.currentTime, 0.05); }),
-    setEffects: on => { effects = on; },
-    setMusic: on => safe(() => { musicOn = on; if (on && ctx) startMusic(); else if (!on) stopMusic(); }),
-    suspend: () => safe(() => { paused = true; if (ctx) void Promise.resolve(ctx.suspend()).catch(() => undefined); }),
-    resume: () => safe(() => { paused = false; if (ctx) void wake(ctx); }),
+    setVolume: v => safe(() => { volume = Math.min(1, Math.max(0, v)); if (ctx && master) master.gain.setTargetAtTime(volume * OUTPUT_GAIN, ctx.currentTime, 0.05); }),
+    setEffects: on => { effects = on; applySession(); },
+    setMusic: on => safe(() => { musicOn = on; applySession(); if (on && ctx) startMusic(); else if (!on) stopMusic(); }),
+    setPlayOnSilent: on => { playOnSilent = on; applySession(); },
+    // Hidden: close the context rather than suspend it. An iPhone home-screen app can come back with a
+    // context that reports 'running' but stays silent (WebKit bug 291892); the next tap opens a fresh one.
+    suspend: () => safe(() => {
+      hidden = true;
+      stopMusic();
+      const c = ctx;
+      ctx = null; master = null;
+      if (c) void Promise.resolve(c.close?.()).catch(() => undefined);
+    }),
+    resume: () => { hidden = false; },
+    status: () => (!AC ? 'unsupported' : ctx && ctx.state === 'running' ? 'on' : 'waiting'),
   };
 }

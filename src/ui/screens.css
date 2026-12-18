@@ -76,3 +76,4 @@
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: fade-in 220ms ease both; }
 .overlay-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
 @keyframes fade-in { from { opacity: 0; } }
+.sound-check { min-width: 76px; min-height: 44px; flex: none; }

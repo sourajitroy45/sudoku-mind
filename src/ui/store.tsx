@@ -48,8 +48,9 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
     sound.setEffects(s.soundEffects);
     sound.setVolume(s.volume);
     sound.setMusic(s.music);
+    sound.setPlayOnSilent(s.playOnSilent);
     document.documentElement.classList.toggle('large-text', s.largerText);
-  }, [s?.soundEffects, s?.volume, s?.music, s?.largerText]);
+  }, [s?.soundEffects, s?.volume, s?.music, s?.playOnSilent, s?.largerText]);
 
   if (!state) return <>{fallback}</>;
   const setSettings = (settings: Settings) => {

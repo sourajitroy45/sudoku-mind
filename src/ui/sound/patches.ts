@@ -36,6 +36,8 @@ export const MUSIC_CHORDS: string[][] = [
   ['B2', 'C#3', 'F#3', 'B3'],
 ];
 export const MUSIC_GAIN = 0.04;
+/** Gain after the volume setting: the recipes stay soft relative to each other, and phone speakers still hear them. */
+export const OUTPUT_GAIN = 2;
 /** Seconds per chord and crossfade length. */
 export const CHORD_SECONDS = 9;
 export const CROSSFADE_SECONDS = 3;

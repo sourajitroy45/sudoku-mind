@@ -23,6 +23,8 @@ export type Settings = {
   soundEffects: boolean;
   music: boolean;
   volume: number;
+  /** 0.4.1: iPhone sound plays even with the silent switch on (pauses other apps' music while sound is on). */
+  playOnSilent: boolean;
   /** Highest rank already celebrated (null until first set, so upgrades don't pop a level-up). */
   lastRankShown: string | null;
 };
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   soundEffects: true,
   music: false,
   volume: 0.6,
+  playOnSilent: true,
   lastRankShown: null,
 };
 

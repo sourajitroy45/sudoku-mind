@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Settings } from '../game/settings';
 import type { Go } from './route';
+import { soundCheckNote } from './copy';
 import { useStore } from './store';
+
+/** Only Safari (iOS 17+) can choose whether sound plays through the silent switch. */
+const hasAudioSession = typeof navigator !== 'undefined' && 'audioSession' in navigator;
 
 type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
@@ -20,6 +24,7 @@ function Row({ label, note, children }: { label: string; note?: string; children
 export function SettingsScreen({ go }: { go: Go }) {
   const { settings, setSettings, persistent, sound } = useStore();
   const volume = Math.round(settings.volume * 100);
+  const [check, setCheck] = useState<string | null>(null);
   const toggle = (key: BoolKey, label: string, note?: string) => (
     <Row label={label} note={note}>
       <button className={`switch ${settings[key] ? 'on' : ''}`} role="switch" aria-checked={settings[key]} aria-label={label}
@@ -74,6 +79,13 @@ export function SettingsScreen({ go }: { go: Go }) {
           style={{ ['--v' as string]: `${volume}%` }}
           onChange={e => setSettings({ ...settings, volume: Number(e.target.value) / 100 })}
           onPointerUp={() => sound.play('correct')} onKeyUp={() => sound.play('correct')} />
+      </Row>
+      {hasAudioSession && toggle('playOnSilent', 'Play when iPhone is on silent', 'Pauses music from other apps while Sudoku Mind has sound on.')}
+      <Row label="Sound check" note={check ?? 'Plays a chime.'}>
+        <button className="glass seg-btn small sound-check" onClick={() => {
+          sound.play('correct');
+          setTimeout(() => setCheck(soundCheckNote(sound.status())), 300);
+        }}>Play</button>
       </Row>
       <h2 className="pick-label">The story</h2>
       <button className="btn ghost replay" onClick={() => go({ name: 'prologue' })}>Replay the prologue</button>

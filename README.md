@@ -17,6 +17,15 @@ no tracking: everything stays on your device.
 
 When a new version is published, a button reading **A new sky is ready · Tap** appears. Tap it to reload into the new version.
 
+## What's in v0.4.1 — Sound on iPhone
+
+- Sound now plays on iPhone. Web sounds were muted while the iPhone was on silent; a new setting,
+  **Play when iPhone is on silent** (on by default), lets them through. It pauses music from other apps
+  while Sudoku Mind has sound on; turn it off to keep your own music playing.
+- Audio starts properly on the first tap, and comes back after you leave and return to the home-screen app.
+- Effects are a little louder, so a phone speaker can carry them. **Sound check** in Settings plays a
+  chime and says whether sound is on.
+
 ## What's in v0.4 — Hints, Starlight and Sound
 
 - **Hints in three steps**: tap ✨ **Hint** once for a **Glimmer** (where to look), again for the
@@ -38,11 +47,11 @@ When a new version is published, a button reading **A new sky is ready · Tap** 
 
 | Version | What it adds |
 |---|---|
-| 0.4.1 | The Logbook (stats and history), backup and restore, observation-log (XES) export for SAP Signavio |
-| 0.5 | Constellations: Orrin's 12 technique lessons with practice trials and a guardian chart |
-| 0.6 | Comets (trivia breathers), the Archive, Last Light revival |
-| 0.7 | Instrument drills, Tonight's Sky (daily) and streak, skies and sound packs |
-| 0.8 | Galaxy charts (12×12) with zoom |
+| 0.5 | Constellations: Orrin's 12 technique lessons, each with a walkthrough, practice charts and a trial; Last Light: a trivia question that wins back a life when you run out |
+| 0.6 | Comets (trivia breathers mid-game), the Archive (trivia rounds and collected cards), Instrument drills |
+| 0.7 | The Logbook (stats and history), backup and restore, observation-log (XES) export for SAP Signavio |
+| 0.8 | Tonight's Sky (daily) and streak, skies and sound packs |
+| 0.9 | Galaxy charts (12×12) with zoom |
 
 ## Development
 

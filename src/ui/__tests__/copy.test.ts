@@ -1,4 +1,4 @@
-import { modeLabel, levelHint, ending, PROLOGUE, SIZE_NAME } from '../copy';
+import { modeLabel, levelHint, ending, PROLOGUE, SIZE_NAME, soundCheckNote } from '../copy';
 test('names', () => {
   expect(modeLabel(9, 'HARD')).toBe('Planet · 9×9 · Hard');
   expect(modeLabel(6, 'EASY')).toBe('Moon · 6×6 · Easy');
@@ -17,4 +17,9 @@ test('prologue is the four cards', () => {
   expect(PROLOGUE).toHaveLength(4);
   expect(PROLOGUE[0]).toBe('Long ago, the night sky was a grid. Every star held a number, and every number had its place.');
   expect(PROLOGUE[3]).toBe('Logic is our only instrument. No guessing: every number must be proven. Shall we begin, apprentice?');
+});
+test('the sound check says what to do next', () => {
+  expect(soundCheckNote('unsupported')).toBe("This browser can't play sound.");
+  expect(soundCheckNote('waiting')).toBe('Sound starts with your next tap. Tap Play again.');
+  expect(soundCheckNote('on')).toBe('Sound is on. Heard nothing? Turn up the volume buttons.');
 });

@@ -57,3 +57,10 @@ export const PROLOGUE: string[] = [
 
 /** Shown when a puzzle pack can't be loaded (e.g. offline before it was cached). */
 export const LOAD_ERROR = "Couldn't load that chart. Check your connection and try again.";
+
+/** Settings' sound check: what the player should do after pressing Play. */
+export function soundCheckNote(status: 'unsupported' | 'waiting' | 'on'): string {
+  if (status === 'unsupported') return "This browser can't play sound.";
+  if (status === 'waiting') return 'Sound starts with your next tap. Tap Play again.';
+  return 'Sound is on. Heard nothing? Turn up the volume buttons.';
+}

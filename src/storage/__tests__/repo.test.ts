@@ -30,3 +30,9 @@ test('0.2 settings upgrade: prologue once, others kept', async () => {
   await kv.put('settings', 'settings', v02);
   expect(await loadSettings(kv)).toMatchObject({ livesOn: true, prologueSeen: false });
 });
+test('settings saved by 0.4.0 load with sound playing through the iPhone silent switch', async () => {
+  const kv = memoryKV();
+  const { playOnSilent: _, ...v040 } = DEFAULT_SETTINGS;
+  await kv.put('settings', 'settings', { ...v040, volume: 0.4 });
+  expect(await loadSettings(kv)).toMatchObject({ playOnSilent: true, volume: 0.4 });
+});
