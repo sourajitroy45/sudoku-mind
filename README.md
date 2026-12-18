@@ -17,26 +17,28 @@ no tracking: everything stays on your device.
 
 When a new version is published, a button reading **A new sky is ready · Tap** appears. Tap it to reload into the new version.
 
-## What's in v0.3.1 — Violet Tide
+## What's in v0.4 — Hints, Starlight and Sound
 
-- **A new look**: a slowly drifting violet and teal aurora, frosted-glass panels, crisp SF Pro type and
-  rounded numbers, with smooth animated transitions between screens and springy taps.
-- **The Sky**: your home screen. A glowing progress ring with an orbiting star counts the stars you've
-  relit; new stars fade into the sky the first time you see them.
-- **Orrin's prologue** on first launch (replay it any time from Settings).
-- **Open Sky**: play a **Moon** (6×6) or **Planet** (9×9) chart at **Easy**, **Medium**, **Hard** or
-  **Expert**. 150 checked charts per mode, each with exactly one solution; none repeats until you've
-  played the whole set.
-- **In a chart**: notes, undo, erase, a timer and optional **lives**. Correct numbers sparkle, rule
-  breaks shake and name the rule, and a win bursts into light.
-- **Saved Charts** and **Settings**, as before. Every game records its full event history, ready for
-  the observation-log (XES) export.
+- **Hints in three steps**: tap ✨ **Hint** once for a **Glimmer** (where to look), again for the
+  **Lens** (the technique and the cells that prove it), and a third time to **Reveal** the number with
+  Orrin's reasoning, step by step. Hints always reason from the true board, never from your mistakes.
+- **Starlight**: every correct number earns light. 15 for one you could prove, less after a hint,
+  nothing for a revealed one, plus a win bonus by level (more for a clean win with no hints or mistakes).
+- **Streaks and ranks**: proven numbers in a row build a ✦ streak. Starlight raises your rank, from
+  Stargazer through Apprentice, Navigator, Cartographer and Astronomer to Keeper, with a moment on
+  screen each time you rise. The Sky's ring now shows your Starlight and the way to the next rank.
+- **Sound**: soft, synthesized chimes for taps, correct numbers, streaks, hints and wins, and an
+  optional slow ambient pad. Nothing plays until your first tap; volume is in Settings.
+- **New settings**: Hints on or off, a **Fill notes** key, **Larger text**, **Keep screen awake**,
+  Sound effects, Music and Volume.
+- Everything from 0.3.1 stays: the Violet Tide look, the prologue, Moon (6×6) and Planet (9×9) charts at
+  four levels, lives, Saved Charts, and a full event history per game.
 
 ## Coming next
 
 | Version | What it adds |
 |---|---|
-| 0.4 | Glimmer / Lens / Reveal hints, Starlight and ranks, the Logbook (stats and history), backup, observation-log (XES) export for SAP Signavio |
+| 0.4.1 | The Logbook (stats and history), backup and restore, observation-log (XES) export for SAP Signavio |
 | 0.5 | Constellations: Orrin's 12 technique lessons with practice trials and a guardian chart |
 | 0.6 | Comets (trivia breathers), the Archive, Last Light revival |
 | 0.7 | Instrument drills, Tonight's Sky (daily) and streak, skies and sound packs |
@@ -61,8 +63,9 @@ Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 
 - `src/engine/`: pure TypeScript Sudoku engine for 6×6, 9×9 and 12×12: candidates, 11 human-style
   techniques, solver and grader, backtracking uniqueness check, generator, move justification.
-- `src/game/`: pure game model (entries, notes, undo, lives, timer, events), settings and puzzle picking.
+- `src/game/`: pure game model (entries, notes, undo, lives, timer, events), hints, Starlight and ranks,
+  settings and puzzle picking.
 - `src/storage/`: IndexedDB key-value store and the save/history repository.
-- `src/ui/`: React screens and components.
+- `src/ui/`: React screens and components; `src/ui/sound/` synthesizes effects and music with Web Audio.
 - `scripts/`: puzzle-pack and icon generators.
 - `vite-plugin-sw.ts`: writes the precaching service worker at build time.
