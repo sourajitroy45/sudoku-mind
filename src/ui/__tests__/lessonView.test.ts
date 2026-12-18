@@ -69,3 +69,11 @@ test('every lesson builds cards ending in a turn, and demo games are playing boa
   expect(g.status).toBe('playing');
   expect(g.notes).toEqual(all.twins.demos[0].notes);
 });
+test("placing a number on a demo board clears it from the notes around it, as the cards say", () => {
+  for (const id of ['quill', 'twins']) {
+    const demo = all[id].demos[0], place = demo.steps.at(-1)!.placement!;
+    const g = demoGame(demo, place);
+    const peersStillNoted = geometry(demo.size).peers[place.cell].filter(c => g.notes[c] & (1 << place.digit));
+    expect([id, peersStillNoted]).toEqual([id, []]);
+  }
+});

@@ -213,12 +213,22 @@ export function walkthroughCards(lesson: Lesson, data: LessonData): Card[] {
   return out;
 }
 
-/** A playing Game holding a demo position, for the Board. */
-export function demoGame(demo: Demo, placed: Mark | null, showNotes = true): Game {
+/**
+ * A playing Game holding a demo position, for the Board. A placed number clears itself from the notes in
+ * its row, column and box (as auto-clear does in play), except notes shown struck through (`keep`).
+ */
+export function demoGame(demo: Demo, placed: Mark | null, showNotes = true, keep: Mark[] = []): Game {
   const rec = { id: 'demo', size: demo.size, level: 'EASY' as const, puzzle: demo.grid, solution: demo.grid, hardest: 'fullHouse' as const, clues: 0 };
   const g = newGame(rec, { id: 'demo', livesOn: false, settings: { mistakeFeedback: 'all', autoClearNotes: true, inputOrder: 'cellFirst' } }, { now: 0, tzOffsetMin: 0 });
   const grid = [...g.grid];
   const notes = showNotes ? [...demo.notes] : demo.notes.map(() => 0);
-  if (placed) { grid[placed.cell] = placed.digit; notes[placed.cell] = 0; }
+  if (placed) {
+    grid[placed.cell] = placed.digit;
+    notes[placed.cell] = 0;
+    const kept = new Set(keep.map(m => `${m.cell}:${m.digit}`));
+    for (const c of geometry(demo.size).peers[placed.cell]) {
+      if (!kept.has(`${c}:${placed.digit}`)) notes[c] &= ~(1 << placed.digit);
+    }
+  }
   return { ...g, grid, notes };
 }

@@ -38,7 +38,7 @@ export function Walkthrough({ id, go }: { id: string; go: Go }) {
   const last = i === cards.length - 1;
   const turn = card.turn;
   const placed = turn ? solved : card.placed;
-  const game = { ...demoGame(card.demo, placed, card.notes), selected: turn ? (solved?.cell ?? pick) : null };
+  const game = { ...demoGame(card.demo, placed, card.notes, card.struck), selected: turn ? (solved?.cell ?? pick) : null };
   const digits = Array.from({ length: card.demo.size }, (_, k) => k + 1);
   const turnRegion = turn ? regionName(card.demo.size, card.demo.steps[card.demo.steps.length - 1].focusRegion) : '';
 
