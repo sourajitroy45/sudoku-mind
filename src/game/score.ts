@@ -13,6 +13,9 @@ export function placementStarlight(d: Deduction, hint: HintTier | null): number 
 const WIN_BASE: Record<Level, number> = { EASY: 30, MEDIUM: 50, HARD: 80, EXPERT: 120 };
 
 /** Bonus for clearing a chart: ×1.5 with no hints, ×1.25 more with no mistakes. */
+/** Starlight for lighting a constellation (winning a lesson's trial). */
+export const LESSON_BONUS = 250;
+
 export function winBonus(level: Level, cleanWin: boolean, noMistakes: boolean): number {
   return Math.round(WIN_BASE[level] * (cleanWin ? 1.5 : 1) * (noMistakes ? 1.25 : 1));
 }

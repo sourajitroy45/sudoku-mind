@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { abandon, progress, timeSoFar, type Game } from '../game/game';
+import { abandon, isOpenSky, progress, timeSoFar, type Game } from '../game/game';
 import { listSaved, saveGame } from '../storage/repo';
 import { modeLabel } from './copy';
 import { formatTime } from './format';
@@ -15,7 +15,7 @@ export function SavedGames({ go }: { go: Go }) {
   const { kv } = useStore();
   const [games, setGames] = useState<Game[] | null>(null);
   const [confirm, setConfirm] = useState<Game | null>(null);
-  const reload = useCallback(() => listSaved(kv).then(setGames), [kv]);
+  const reload = useCallback(() => listSaved(kv).then(all => setGames(all.filter(isOpenSky))), [kv]);
   useEffect(() => { void reload(); }, [reload]);
 
   const remove = async (g: Game) => {

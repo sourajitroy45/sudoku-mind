@@ -1,6 +1,6 @@
 import { hashString, mulberry32 } from '../engine/rng';
 import type { Level } from '../engine/types';
-import type { Game } from './game';
+import { isOpenSky, type Game } from './game';
 
 /** A relit star on The Sky. x and y are sky coordinates in [0.04, 0.96]. */
 export type Star = { id: string; x: number; y: number; magnitude: 1 | 2 | 3 | 4 };
@@ -25,9 +25,9 @@ const place = (s: string) => 0.04 + (mix(hashString(s)) / 0xffffffff) * 0.92;
  * One star per won game. Position comes from the game id (stable forever, independent
  * of order); brightness from the level, Easy dimmest and Expert brightest.
  */
-export function starsFromHistory(history: Pick<Game, 'id' | 'status' | 'level'>[]): Star[] {
+export function starsFromHistory(history: Pick<Game, 'id' | 'status' | 'level' | 'mode'>[]): Star[] {
   return history
-    .filter(g => g.status === 'won')
+    .filter(g => g.status === 'won' && isOpenSky(g))
     .map(g => ({ id: g.id, x: place(`${g.id}:x`), y: place(`${g.id}:y`), magnitude: MAGNITUDE[g.level] }))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
@@ -39,10 +39,10 @@ export function starsFromHistory(history: Pick<Game, 'id' | 'status' | 'level'>[
 export const starsToAnimate = (count: number, last: number | null): number => (last === null ? 0 : Math.max(0, count - last));
 
 /** Ids of the `n` most recently won games. */
-export function newestWinIds(history: Pick<Game, 'id' | 'status' | 'finishedAt'>[], n: number): string[] {
+export function newestWinIds(history: Pick<Game, 'id' | 'status' | 'finishedAt' | 'mode'>[], n: number): string[] {
   if (n <= 0) return [];
   return history
-    .filter(g => g.status === 'won')
+    .filter(g => g.status === 'won' && isOpenSky(g))
     .sort((a, b) => (b.finishedAt ?? 0) - (a.finishedAt ?? 0))
     .slice(0, n)
     .map(g => g.id);

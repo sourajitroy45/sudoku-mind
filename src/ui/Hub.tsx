@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { progress, timeSoFar, type Game } from '../game/game';
+import { isOpenSky, progress, timeSoFar, type Game } from '../game/game';
 import { totalStarlight } from '../game/score';
 import { newestWinIds, starsFromHistory, starsToAnimate, type Star } from '../game/sky';
 import { listHistory, listSaved } from '../storage/repo';
@@ -27,10 +27,10 @@ export function Home({ go }: { go: Go }) {
     void Promise.all([listSaved(kv), listHistory(kv)]).then(([savedNow, history]) => {
       const all = starsFromHistory(history);
       const sum = totalStarlight([...history, ...savedNow]);
-      setSaved(savedNow);
+      setSaved(savedNow.filter(isOpenSky));
       setStars(all);
       setTotal(sum);
-      cacheHome({ saved: savedNow, stars: all, total: sum });
+      cacheHome({ saved: savedNow.filter(isOpenSky), stars: all, total: sum });
       const freshIds = newestWinIds(history, starsToAnimate(all.length, settings.lastSkyStarCount));
       setFresh(freshIds);
       // A faint sparkle as new stars fade in (silent until audio is unlocked by a tap).

@@ -3,7 +3,7 @@ import { computeCandidates, parseGrid } from '../engine/grid';
 import { justify } from '../engine/justify';
 import { ALL_TECHNIQUES } from '../engine/techniques';
 import type { Grid, Level, PuzzleRecord, Size } from '../engine/types';
-import { placementStarlight, winBonus, type Deduction, type HintTier } from './score';
+import { LESSON_BONUS, placementStarlight, winBonus, type Deduction, type HintTier } from './score';
 import type { GameSettings } from './settings';
 
 export const START_LIVES = 3;
@@ -27,9 +27,15 @@ export type GameEvent = { activity: Activity; at: number; tzOffsetMin: number; a
 export type GameStatus = 'playing' | 'won' | 'lost' | 'gaveUp' | 'abandoned';
 export type Snapshot = { grid: Grid; notes: number[]; cell: number };
 
+export type LessonPart = 'practice' | 'trial';
+/** Which lesson chart a game is: its lesson, part and chart index in that lesson's data. */
+export type LessonRef = { id: string; part: LessonPart; index: number };
+
 /** Plain JSON: stored as-is. Each game keeps its own puzzle and solution. */
 export type Game = {
-  id: string; puzzleId: string; size: Size; level: Level; mode: 'play';
+  id: string; puzzleId: string; size: Size; level: Level; mode: 'play' | 'lesson';
+  /** 0.5: set on lesson charts (practice or trial). */
+  lesson?: LessonRef;
   puzzle: string; solution: string;
   grid: Grid; notes: number[]; selected: number | null; notesMode: boolean;
   /** touched[cell]: the player has entered a symbol there at some point (for rework). */
@@ -87,15 +93,20 @@ export function withEvent(g: Game, activity: Activity, attrs: EventAttrs, clock:
   return { ...g, events: [...g.events, { activity, at, tzOffsetMin: clock.tzOffsetMin, attrs: { ...common, ...attrs } }] };
 }
 
-export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean; settings: GameSettings; appVersion?: string }, clock: Clock): Game {
+/** Open Sky games (not lesson charts): the ones Continue, Saved Charts and The Sky's stars count. */
+export const isOpenSky = (g: Pick<Game, 'mode'>): boolean => g.mode !== 'lesson';
+
+export function newGame(rec: PuzzleRecord, opts: { id: string; livesOn: boolean; settings: GameSettings; appVersion?: string; lesson?: LessonRef }, clock: Clock): Game {
+  const livesOn = opts.livesOn && !opts.lesson;   // a lesson chart can't be lost
   const grid = [...gridOf(rec.puzzle)];
   const cells = grid.length;
   const g: Game = {
-    id: opts.id, puzzleId: rec.id, size: rec.size, level: rec.level, mode: 'play',
+    id: opts.id, puzzleId: rec.id, size: rec.size, level: rec.level, mode: opts.lesson ? 'lesson' : 'play',
+    ...(opts.lesson ? { lesson: opts.lesson } : {}),
     puzzle: rec.puzzle, solution: rec.solution,
     grid, notes: Array(cells).fill(0), selected: null, notesMode: false,
     touched: Array(cells).fill(false), undoStack: [],
-    mistakes: 0, livesOn: opts.livesOn, livesLeft: opts.livesOn ? START_LIVES : 0,
+    mistakes: 0, livesOn, livesLeft: livesOn ? START_LIVES : 0,
     status: 'playing', startedAt: clock.now, finishedAt: null,
     elapsedMs: 0, runningSince: clock.now, sitting: 1,
     settings: opts.settings, events: [],
@@ -209,7 +220,7 @@ function placeDigit(g: Game, cell: number, d: number, clock: Clock, revealed: bo
       ...(revealed ? { revealed: true, hintTier: 'reveal' as const } : {}),
     }, clock);
     if (isComplete(game)) {
-      const bonus = winBonus(game.level, (game.hintsUsed ?? 0) === 0, game.mistakes === 0);
+      const bonus = winBonus(game.level, (game.hintsUsed ?? 0) === 0, game.mistakes === 0) + (game.lesson?.part === 'trial' ? LESSON_BONUS : 0);
       game = finish({ ...game, starlight: (game.starlight ?? 0) + bonus }, 'won', 'Game Won', clock, { starlight: bonus });
     }
     return { game, result: { kind: 'correct' } };
