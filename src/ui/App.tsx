@@ -11,6 +11,8 @@ import { SettingsScreen } from './SettingsScreen';
 import { StoreProvider, useStore } from './store';
 import { UpdateToast } from './UpdateToast';
 import { Walkthrough } from './Walkthrough';
+import { Constellations } from './Constellations';
+import { LessonScreen } from './LessonScreen';
 import './screens.css';
 
 function Screen({ route, go }: { route: Route; go: Go }) {
@@ -25,6 +27,8 @@ function Screen({ route, go }: { route: Route; go: Go }) {
     case 'saved': return <SavedGames go={go} />;
     case 'settings': return <SettingsScreen go={go} />;
     case 'learn': return <Walkthrough key={route.id} id={route.id} go={go} />;
+    case 'constellations': return <Constellations go={go} />;
+    case 'lesson': return <LessonScreen key={route.id} id={route.id} go={go} />;
     default: return <Home go={go} />;
   }
 }

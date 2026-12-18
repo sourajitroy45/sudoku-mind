@@ -1,6 +1,6 @@
 import { rankFor } from '../game/score';
 import type { Level, Size } from '../engine/types';
-import type { GameStatus } from '../game/game';
+import type { GameStatus, LessonRef } from '../game/game';
 
 /** Story names for the board sizes. */
 export const SIZE_NAME: Record<Size, string> = { 6: 'Moon', 9: 'Planet', 12: 'Galaxy' };
@@ -64,3 +64,10 @@ export function soundCheckNote(status: 'unsupported' | 'waiting' | 'on'): string
   if (status === 'waiting') return 'Sound starts with your next tap. Tap Play again.';
   return 'Sound is on. Heard nothing? Turn up the volume buttons.';
 }
+
+/** Constellations (0.5). */
+export const litLine = (name: string): string => `${name} is lit`;
+export const suggestionLine = (level: Level): string => `Orrin suggests: ${SIZE_NAME[9]} · ${LEVEL_LABEL[level]}`;
+export const constellationsTile = (lit: number): string => `Constellations · ${lit} of 12 lit`;
+export const lessonHudTitle = (name: string, ref: LessonRef): string =>
+  `${name} · ${ref.part === 'trial' ? 'Trial' : `Practice ${ref.index + 1}`}`;

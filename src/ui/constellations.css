@@ -1,0 +1,63 @@
+/* Constellation outlines: faint when dark, glowing teal once lit. */
+.constellation { display: block; overflow: visible; }
+.constellation line { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.6; stroke-linecap: round; }
+.constellation circle { fill: rgba(255, 255, 255, 0.55); }
+.constellation.lit line { stroke: rgba(94, 242, 220, 0.85); stroke-width: 2; filter: drop-shadow(0 0 3px rgba(94, 242, 220, 0.8)); }
+.constellation.lit circle { fill: #E9FFFB; filter: drop-shadow(0 0 4px rgba(94, 242, 220, 0.9)); }
+.constellation.draw line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cons-draw 520ms ease-out forwards; }
+.constellation.draw circle { opacity: 0; animation: cons-dot 360ms var(--spring) forwards; }
+@keyframes cons-draw { to { stroke-dashoffset: 0; } }
+@keyframes cons-dot { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
+.constellation circle { transform-box: fill-box; transform-origin: center; }
+
+/* The list */
+.constellations, .lesson-screen { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; }
+.cons-count { color: var(--text-2); font-size: 14px; font-weight: 600; text-align: right; }
+.cons-intro { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-2); }
+.cons-list { list-style: none; margin: 0; padding: 0 0 max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.cons-item { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 18px;
+  color: var(--text); text-align: left; font-family: var(--font-display); cursor: pointer; transition: transform 240ms var(--spring); }
+.cons-item:active { transform: scale(0.98); transition-duration: 80ms; }
+.cons-item .constellation { width: 48px; height: 48px; flex: none; }
+.cons-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cons-name { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+.cons-teaches { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cons-status { flex: none; font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: var(--text-2); }
+.cons-item.lit .cons-status { color: var(--entry); background: rgba(24, 212, 193, 0.14); }
+.cons-item.next { border-color: rgba(123, 92, 255, 0.7); box-shadow: 0 0 0 1px rgba(123, 92, 255, 0.35), 0 10px 28px rgba(123, 92, 255, 0.25); }
+.cons-item.next .cons-status { color: #fff; background: var(--accent); }
+
+/* One constellation */
+.lesson-art { width: 132px; height: 132px; align-self: center; margin-top: 4px; }
+.lesson-teaches { margin: 0; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-2); }
+.lesson-opening { margin: 0; padding: 12px 14px; border-left: 2px solid rgba(94, 242, 220, 0.6); font-size: 16px; line-height: 1.45; color: var(--text);
+  background: linear-gradient(90deg, rgba(24, 212, 193, 0.08), transparent); border-radius: 0 12px 12px 0; }
+.lesson-cite { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--entry); }
+.lesson-parts { display: flex; flex-direction: column; gap: 8px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.part { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; color: var(--text);
+  text-align: left; font-family: var(--font-display); cursor: pointer; transition: transform 240ms var(--spring); }
+.part:active { transform: scale(0.98); transition-duration: 80ms; }
+.part:disabled { opacity: 0.6; }
+.part-n { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 800;
+  background: rgba(255, 255, 255, 0.08); color: var(--text-2); }
+.part-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.part-title { font-size: 16px; font-weight: 700; }
+.part-sub { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+.part-mark { font-size: 20px; color: var(--text-2); }
+.part.done .part-n { background: rgba(24, 212, 193, 0.16); color: var(--entry); }
+.part.done .part-mark { color: var(--entry); }
+.part.rec { border-color: rgba(123, 92, 255, 0.7); box-shadow: 0 0 0 1px rgba(123, 92, 255, 0.35), 0 10px 28px rgba(123, 92, 255, 0.25); }
+.part.rec .part-n { background: var(--accent); color: #fff; }
+
+/* The lit moment (over the trial's win) */
+.cons-lit-art { width: 150px; height: 150px; }
+.cons-lit-bonus { margin: 0; font-size: 16px; font-weight: 700; color: var(--entry); }
+.cons-lit-suggest { margin: 0; font-size: 14px; color: var(--text-2); }
+
+/* Lit outlines on The Sky, behind everything */
+.sky-constellations { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.sky-constellations line { stroke: rgba(94, 242, 220, 0.32); stroke-width: 1.2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sky-constellations .dot { stroke: rgba(233, 255, 251, 0.85); stroke-width: 3.5; }
+@media (prefers-reduced-motion: reduce) {
+  .constellation.draw line, .constellation.draw circle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}

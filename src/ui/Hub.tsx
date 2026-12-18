@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { isOpenSky, progress, timeSoFar, type Game } from '../game/game';
 import { totalStarlight } from '../game/score';
 import { newestWinIds, starsFromHistory, starsToAnimate, type Star } from '../game/sky';
+import { LESSONS } from '../content/lessons';
+import { litLessons } from '../game/lessons';
+import './constellations.css';
 import { listHistory, listSaved } from '../storage/repo';
-import { LEVEL_LABEL, SIZE_NAME, rankRing, skyCountLine } from './copy';
+import { LEVEL_LABEL, SIZE_NAME, constellationsTile, rankRing, skyCountLine } from './copy';
 import { formatTime } from './format';
 import type { Go } from './route';
 import { cacheHome, cachedHome } from './screenCache';
@@ -20,6 +23,8 @@ export function Home({ go }: { go: Go }) {
   const [fresh, setFresh] = useState<string[]>([]);
   /** Starlight across finished games and charts in progress. */
   const [total, setTotal] = useState<number | null>(() => cachedHome()?.total ?? null);
+  /** Lessons whose constellation is lit. */
+  const [lit, setLit] = useState<string[]>(() => cachedHome()?.lit ?? []);
   const starTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(starTimer.current), []);
 
@@ -30,7 +35,9 @@ export function Home({ go }: { go: Go }) {
       setSaved(savedNow.filter(isOpenSky));
       setStars(all);
       setTotal(sum);
-      cacheHome({ saved: savedNow.filter(isOpenSky), stars: all, total: sum });
+      const litNow = [...litLessons(history)];
+      setLit(litNow);
+      cacheHome({ saved: savedNow.filter(isOpenSky), stars: all, total: sum, lit: litNow });
       const freshIds = newestWinIds(history, starsToAnimate(all.length, settings.lastSkyStarCount));
       setFresh(freshIds);
       // A faint sparkle as new stars fade in (silent until audio is unlocked by a tap).
@@ -48,7 +55,7 @@ export function Home({ go }: { go: Go }) {
 
   return (
     <>
-      <StarLayers stars={stars ?? []} fresh={fresh} />
+      <StarLayers stars={stars ?? []} fresh={fresh} lit={LESSONS.filter(l => lit.includes(l.id)).map(l => l.n)} />
       <main className="screen home">
         <header className="home-head rise">
           <div className="eyebrow">The Quiet Observatory</div>
@@ -80,6 +87,9 @@ export function Home({ go }: { go: Go }) {
               </span>
             </button>
           )}
+          <button className="glass tile cons-tile rise" onClick={() => go({ name: 'constellations' })}>
+            <span aria-hidden="true">✦</span> {constellationsTile(lit.length)}
+          </button>
           <div className="home-tiles rise">
             {saved.length > 0 && <button className="glass tile" onClick={() => go({ name: 'saved' })}>Saved Charts ({saved.length})</button>}
             <button className="glass tile" onClick={() => go({ name: 'settings' })}>Settings</button>

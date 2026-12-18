@@ -1,6 +1,7 @@
+import { loadLessonData } from '../content/lessons';
 import { loadPack } from '../content/packs';
 import type { Level, Size } from '../engine/types';
-import { newGame, newGameId, type Clock, type Game } from '../game/game';
+import { newGame, newGameId, type Clock, type Game, type LessonPart } from '../game/game';
 import { modeId } from '../game/modes';
 import { pickPuzzle } from '../game/pick';
 import { gameSettingsOf, type Settings } from '../game/settings';
@@ -22,6 +23,22 @@ export async function startGame(kv: KV, settings: Settings, size: Size, level: L
   else await markPlayed(kv, mode, record.id);
   const clock = nowClock();
   const game = newGame(record, { id: newGameId(clock, Math.random), livesOn: settings.livesOn, settings: gameSettingsOf(settings), appVersion: __APP_VERSION__ }, clock);
+  await saveGame(kv, game);
+  justStarted.add(game.id);
+  cacheGame(game);
+  return game;
+}
+
+/** Creates and saves a lesson chart (practice `index`, or the trial). Lesson charts have no lives. */
+export async function startLessonGame(kv: KV, settings: Settings, lessonId: string, part: LessonPart, index: number): Promise<Game> {
+  const data = (await loadLessonData())[lessonId];
+  if (!data) throw new Error(`No lesson ${lessonId}`);
+  const record = part === 'trial' ? data.trial : data.practice[index];
+  const clock = nowClock();
+  const game = newGame(record, {
+    id: newGameId(clock, Math.random), livesOn: false, settings: gameSettingsOf(settings), appVersion: __APP_VERSION__,
+    lesson: { id: lessonId, part, index: part === 'trial' ? 0 : index },
+  }, clock);
   await saveGame(kv, game);
   justStarted.add(game.id);
   cacheGame(game);

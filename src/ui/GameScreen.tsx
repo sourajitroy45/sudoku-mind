@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { digitOf } from '../engine/geometry';
 import {
-  START_LIVES, autoFillNotes, elapsed, enterSymbol, erase, giveUp, openForPlay, pause, remaining, resume, selectCell,
+  START_LIVES, abandon, autoFillNotes, elapsed, enterSymbol, erase, giveUp, openForPlay, pause, remaining, resume, selectCell,
   syncSettings, toggleNotesMode, undo, visibleWrongCells, type Game,
 } from '../game/game';
 import { currentHint, glimmerText, lensText, revealHint, revealLines, useHint as applyHint } from '../game/hints';
 import { answerLastLight, askLastLight, declineLastLight } from '../game/lastLight';
 import { pickQuestion, type TriviaQuestion } from '../game/trivia';
 import { loadTrivia } from '../content/trivia';
+import { lessonById } from '../content/lessons';
+import type { Level } from '../engine/types';
+import { litLessons, nextPracticeIndex, revealAllowed, suggestedLevel } from '../game/lessons';
+import { ConstellationLit } from './ConstellationLit';
 import { rankFor, rankUpToShow, totalStarlight } from '../game/score';
 import { gameSettingsOf } from '../game/settings';
-import { getGame, listHistory, saveGame } from '../storage/repo';
+import { getGame, listHistory, listSaved, saveGame } from '../storage/repo';
 import { Board } from './Board';
-import { LOAD_ERROR, ending as endingOf, modeLabel } from './copy';
+import { LOAD_ERROR, ending as endingOf, lessonHudTitle, litLine, modeLabel } from './copy';
 import { formatTime } from './format';
 import { NumberPad } from './NumberPad';
 import type { Go } from './route';
@@ -23,7 +27,7 @@ import { LastLight, type LastLightResult } from './LastLight';
 import { lastLightView } from './lastLightView';
 import { LevelUp } from './LevelUp';
 import { cacheGame, cachedGame } from './screenCache';
-import { justStarted, nowClock, startGame } from './startGame';
+import { justStarted, nowClock, startGame, startLessonGame } from './startGame';
 import { useStore } from './store';
 import './board.css';
 
@@ -61,6 +65,9 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   const [pool, setPool] = useState<TriviaQuestion[] | null>(null);
   /** The answer just given, shown until the player moves on (the game already recorded it). */
   const [llResult, setLlResult] = useState<LastLightResult | null>(null);
+  /** A won trial: the constellation's lit moment (shown before any rank level-up). */
+  const [litMoment, setLitMoment] = useState<{ n: number; name: string; suggestion: Level | null } | null>(null);
+  const [lessonMenu, setLessonMenu] = useState(false);
   const floatTimer = useRef<number | undefined>(undefined);
   const levelTimer = useRef<number | undefined>(undefined);
   const wasPlaying = useRef<boolean | null>(null);
@@ -157,6 +164,16 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     const was = wasPlaying.current;
     wasPlaying.current = status === 'playing';
     if (was !== true || status === 'playing') return;
+    const lesson = g.lesson ? lessonById(g.lesson.id) : undefined;
+    if (status === 'won' && lesson && g.lesson?.part === 'trial') {
+      void listHistory(kv).catch(() => [] as Game[]).then(history => {
+        const before = litLessons(history.filter(h => h.id !== g.id));
+        const after = new Set([...before, lesson.id]);
+        const earlier = suggestedLevel(before), now = suggestedLevel(after);
+        setLitMoment({ n: lesson.n, name: lesson.name, suggestion: now !== earlier ? now : null });
+        sound.play('levelUp');
+      });
+    }
     void totalWith(kv, g).then(total => {
       const rank = rankUpToShow(total, settingsRef.current.lastRankShown);
       if (rank) levelTimer.current = window.setTimeout(() => { setLevelUp(rank); sound.play('levelUp'); }, 1100);
@@ -285,6 +302,12 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     setMessage(QUIET);
     if (!hintOpen && (g.pendingHint === 'glimmer' || g.pendingHint === 'lens')) { setHintOpen(true); setHintLit(true); return; }
     const tier = nextTier(g.pendingHint);
+    if (tier === 'reveal' && !revealAllowed(g)) {
+      // The message takes the Lens card's place; the next Hint tap brings the Lens back.
+      setHintOpen(false);
+      setMessage({ text: 'Reveal is closed in a trial. Use the Lens and prove it.', tone: 'warn' });
+      return;
+    }
     if (tier === 'reveal') {
       const lines = revealLines(chain, g.size);
       const next = revealHint(g, nowClock());
@@ -324,7 +347,27 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     const g = gameRef.current;
     if (g) commit(pause(g, nowClock()));
     await saves.current;
-    go({ name: 'home' });
+    go(g?.lesson ? { name: 'lesson', id: g.lesson.id } : { name: 'home' });
+  };
+
+  /** Lesson charts: the next practice chart, or the same chart again from the start. */
+  const lessonChart = async (restart: boolean) => {
+    const g = gameRef.current;
+    if (!g?.lesson) return;
+    setBusy(true);
+    setLoadError(false);
+    try {
+      if (restart) commit(abandon(pause(g, nowClock()), nowClock()));
+      await saves.current;
+      const { id, part, index } = g.lesson;
+      const games = restart ? [] : await Promise.all([listHistory(kv), listSaved(kv)]).then(([h, sv]) => [...h, ...sv]);
+      const fresh = await startLessonGame(kv, settings, id, part, restart ? index : nextPracticeIndex(id, games));
+      go({ name: 'game', id: fresh.id });
+    } catch {
+      setLoadError(true);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const next = async () => {
@@ -348,12 +391,20 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
   if (!game) return <main className="screen center"><p className="title-serif loading">Opening the chart…</p></main>;
 
   const playing = game.status === 'playing';
-  const ending = playing ? null : endingOf(game.status as Exclude<typeof game.status, 'playing'>);
+  const lesson = game.lesson ? lessonById(game.lesson.id) : undefined;
+  const isLesson = game.mode === 'lesson' && !!lesson && !!game.lesson;
+  const baseEnding = playing ? null : endingOf(game.status as Exclude<typeof game.status, 'playing'>);
+  const ending = baseEnding && isLesson && game.status === 'won'
+    ? { ...baseEnding, line: game.lesson!.part === 'trial' ? litLine(lesson!.name) : 'Chart proven.' }
+    : baseEnding;
+  /** Lesson charts always have hints; the notes lesson always has Fill notes. */
+  const hintsOn = settings.hintsOn || isLesson;
+  const fillOn = settings.autoFillNotes || game.lesson?.id === 'quill';
   const hearts = game.livesOn ? '♥'.repeat(game.livesLeft) + '♡'.repeat(Math.max(0, START_LIVES - game.livesLeft)) : '';
   const padRows = (game.size === 6 ? 1 : 2) + 1;
   const shown = feedbackShown(game);
   const streak = game.streak ?? 0;
-  const hintTier = settings.hintsOn && hintOpen && chain && (game.pendingHint === 'glimmer' || game.pendingHint === 'lens') ? game.pendingHint : null;
+  const hintTier = hintsOn && hintOpen && chain && (game.pendingHint === 'glimmer' || game.pendingHint === 'lens') ? game.pendingHint : null;
   const lit = hintTier && hintLit && chain ? hintHighlight(chain, hintTier, game.size) : null;
   const starlight = game.starlight ?? 0;
 
@@ -362,7 +413,7 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
     <main className={`screen arcade size-${game.size}`} style={{ ['--pad-rows' as string]: padRows }}>
       <header className="hud">
         <button className="hud-back" onClick={back} aria-label="Back to The Sky">◀</button>
-        <span className="hud-title">{modeLabel(game.size, game.level)}</span>
+        <span className="hud-title">{isLesson ? lessonHudTitle(lesson!.name, game.lesson!) : modeLabel(game.size, game.level)}</span>
         <span className="hud-right">
           {saveFailed && <span className="save-warn" role="status">Not saved</span>}
           {playing && shown && streak >= 3 && (
@@ -370,7 +421,9 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
           )}
           {hearts && <span className="glass chip hearts" aria-label={`${game.livesLeft} lives left`}>{hearts}</span>}
           {settings.showTimer && <span className="glass chip timer">{formatTime(elapsed(game, Date.now()))}</span>}
-          {playing && <button className="glass hud-menu" onClick={() => setConfirmGiveUp(true)} aria-label="Give up">⋯</button>}
+          {playing && (isLesson
+            ? <button className="glass hud-menu" onClick={() => setLessonMenu(true)} aria-label="Chart menu">⋯</button>
+            : <button className="glass hud-menu" onClick={() => setConfirmGiveUp(true)} aria-label="Give up">⋯</button>)}
         </span>
       </header>
 
@@ -399,8 +452,22 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
           <p className="dim ending-stats">{formatTime(game.elapsedMs)} · {game.mistakes} mistake{game.mistakes === 1 ? '' : 's'}</p>
           {loadError && <p className="load-error" role="alert">{LOAD_ERROR}</p>}
           <div className="ending-actions">
-            <button className="btn" onClick={next} disabled={busy}>{busy ? 'Opening…' : 'Next chart'}</button>
-            <button className="btn ghost" onClick={() => go({ name: 'home' })}>The Sky</button>
+            {isLesson && game.lesson!.part === 'practice' ? (
+              <>
+                <button className="btn" onClick={() => void lessonChart(false)} disabled={busy}>{busy ? 'Opening…' : 'Next chart'}</button>
+                <button className="btn ghost" onClick={() => go({ name: 'lesson', id: game.lesson!.id })}>Back to the constellation</button>
+              </>
+            ) : isLesson ? (
+              <>
+                <button className="btn" onClick={() => go({ name: 'constellations' })}>Constellations</button>
+                <button className="btn ghost" onClick={() => go({ name: 'home' })}>The Sky</button>
+              </>
+            ) : (
+              <>
+                <button className="btn" onClick={next} disabled={busy}>{busy ? 'Opening…' : 'Next chart'}</button>
+                <button className="btn ghost" onClick={() => go({ name: 'home' })}>The Sky</button>
+              </>
+            )}
           </div>
         </section>
       ) : (
@@ -419,9 +486,9 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
             onNotes={onNotes}
             onErase={onErase}
             onUndo={onUndo}
-            hint={settings.hintsOn ? { used: game.pendingHint === 'lens' ? 2 : game.pendingHint === 'glimmer' ? 1 : 0, disabled: !chain } : null}
+            hint={hintsOn ? { used: game.pendingHint === 'lens' ? 2 : game.pendingHint === 'glimmer' ? 1 : 0, disabled: !chain } : null}
             onHint={onHint}
-            onFill={settings.autoFillNotes ? onFill : null}
+            onFill={fillOn ? onFill : null}
           />
         </>
       )}
@@ -432,10 +499,22 @@ export function GameScreen({ id, go }: { id: string; go: Go }) {
           onChoose={onChooseSubject} onAnswer={onAnswerLastLight} onDecline={onDeclineLastLight}
           onDone={() => { setLlResult(null); setMessage(QUIET); }} />
       )}
-      {levelUp && (
+      {litMoment && (
+        <ConstellationLit n={litMoment.n} name={litMoment.name} suggestion={litMoment.suggestion} onClose={() => setLitMoment(null)} />
+      )}
+      {levelUp && !litMoment && (
         <LevelUp rank={levelUp} onClose={() => { setLevelUp(null); setSettings({ ...settingsRef.current, lastRankShown: levelUp }); }} />
       )}
 
+      {lessonMenu && (
+        <div className="overlay" role="dialog" aria-label="Chart menu">
+          <p className="overlay-title">{lesson?.name}</p>
+          <p className="dim">Lesson charts can't be lost. Start this chart over, or step back to the constellation.</p>
+          <button className="btn" disabled={busy} onClick={() => { setLessonMenu(false); void lessonChart(true); }}>Restart chart</button>
+          <button className="btn ghost" onClick={() => { setLessonMenu(false); void back(); }}>Back to the constellation</button>
+          <button className="btn ghost" onClick={() => setLessonMenu(false)}>Keep playing</button>
+        </div>
+      )}
       {confirmGiveUp && (
         <div className="overlay" role="dialog" aria-label="Give up?">
           <p className="overlay-title">Give up this chart?</p>
