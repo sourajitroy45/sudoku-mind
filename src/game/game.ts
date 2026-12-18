@@ -1,5 +1,5 @@
 import { geometry, symbolOf } from '../engine/geometry';
-import { parseGrid } from '../engine/grid';
+import { computeCandidates, parseGrid } from '../engine/grid';
 import { justify } from '../engine/justify';
 import { ALL_TECHNIQUES } from '../engine/techniques';
 import type { Grid, Level, PuzzleRecord, Size } from '../engine/types';
@@ -242,9 +242,23 @@ export function erase(g: Game, clock: Clock): Game {
   return g;
 }
 
+/** Fills every empty cell's notes with its true candidates (wrong entries ignored). One undo step. */
+export function autoFillNotes(g: Game, clock: Clock): Game {
+  if (g.status !== 'playing') return g;
+  const sol = solutionOf(g);
+  const trueBoard = g.grid.map((v, i) => (v !== 0 && v !== sol[i] ? 0 : v));
+  const cands = computeCandidates(trueBoard);
+  const notes = g.grid.map((v, i) => (v === 0 ? cands[i] : 0));
+  return withEvent({ ...g, notes, undoStack: [...g.undoStack, snapshot(g, -1)] }, 'Notes Auto-filled', {}, clock);
+}
+
 export function undo(g: Game, clock: Clock): Game {
   if (g.status !== 'playing' || g.undoStack.length === 0) return g;
   const snap = g.undoStack[g.undoStack.length - 1];
+  if (snap.cell < 0) {
+    // A whole-board change (fill notes): restore notes; no cell or selection change.
+    return withEvent({ ...g, grid: snap.grid, notes: snap.notes, undoStack: g.undoStack.slice(0, -1) }, 'Undo', {}, clock);
+  }
   const before = g.grid[snap.cell];
   const next = { ...g, grid: snap.grid, notes: snap.notes, selected: snap.cell, undoStack: g.undoStack.slice(0, -1) };
   const undone = withEvent(next, 'Undo', { cell: snap.cell, symbol: snap.grid[snap.cell], previousValue: before }, clock);

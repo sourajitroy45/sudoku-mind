@@ -33,3 +33,11 @@ test('new games record the app version', async () => {
   const { rec } = await import('./helpers');
   expect(newGame(rec([0]), { id: 'v', livesOn: false, settings: S, appVersion: '0.4.0' }, clock()).appVersion).toBe('0.4.0');
 });
+
+test('fill notes writes true candidates and can be undone', async () => {
+  const { autoFillNotes } = await import('../game');
+  let g = start([0, 1]); g = autoFillNotes(g, clock());
+  expect(acts(g).at(-1)).toBe('Notes Auto-filled');
+  expect(g.notes[0]).toBe(1 << 1); expect(g.notes[1]).toBe(1 << 2);
+  g = undo(g, clock()); expect(g.notes[0]).toBe(0);
+});
